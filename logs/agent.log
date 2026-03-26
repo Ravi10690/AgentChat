@@ -1,0 +1,818 @@
+2026-03-26 18:34:43  [32mINFO    [0m  agent.test — logger OK
+2026-03-26 18:34:43  DEBUG     agent.test — debug OK
+2026-03-26 18:37:25  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=63404fd3-d335-45ea-b32a-079ba4987f06
+2026-03-26 18:37:26  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:37:40  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=6ef33980-6ee2-4c78-a57a-32071315ae12
+2026-03-26 18:37:40  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:37:44  [32mINFO    [0m  agent.app — ◀ User message  thread=6ef33980  len=2
+2026-03-26 18:37:44  [32mINFO    [0m  agent.app — ── run_agent  thread=6ef33980  resume=False
+2026-03-26 18:37:45  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 1 messages)
+2026-03-26 18:37:46  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:37:46  [32mINFO    [0m  agent.app — ── run_agent complete  thread=6ef33980
+2026-03-26 18:38:00  [32mINFO    [0m  agent.app — ◀ User message  thread=6ef33980  len=25
+2026-03-26 18:38:00  [32mINFO    [0m  agent.app — ── run_agent  thread=6ef33980  resume=False
+2026-03-26 18:38:00  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 3 messages)
+2026-03-26 18:38:03  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:38:03  [32mINFO    [0m  agent.app — ── run_agent complete  thread=6ef33980
+2026-03-26 18:38:22  [32mINFO    [0m  agent.app — ◀ User message  thread=6ef33980  len=21
+2026-03-26 18:38:22  [32mINFO    [0m  agent.app — ── run_agent  thread=6ef33980  resume=False
+2026-03-26 18:38:22  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 5 messages)
+2026-03-26 18:38:23  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:38:23  [32mINFO    [0m  agent.app — ── run_agent complete  thread=6ef33980
+2026-03-26 18:38:41  [32mINFO    [0m  agent.app — ◀ User message  thread=6ef33980  len=27
+2026-03-26 18:38:41  [32mINFO    [0m  agent.app — ── run_agent  thread=6ef33980  resume=False
+2026-03-26 18:38:41  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 7 messages)
+2026-03-26 18:38:42  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:38:42  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:38:42  [32mINFO    [0m  agent.app — ── run_agent complete  thread=6ef33980
+2026-03-26 18:38:59  [32mINFO    [0m  agent.app — ◀ User message  thread=6ef33980  len=7
+2026-03-26 18:38:59  [32mINFO    [0m  agent.app — ── run_agent  thread=6ef33980  resume=False
+2026-03-26 18:38:59  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 9 messages)
+2026-03-26 18:39:03  [31mERROR   [0m  agent.app — Agent error  thread=6ef33980: Error code: 400 - {'error': {'message': "An assistant message with 'tool_calls' must be followed by tool messages responding to each 'tool_call_id'. The following tool_call_ids did not have response messages: call_QGBw0Sg7SPKRscaApJOOK3dU", 'type': 'invalid_request_error', 'param': 'messages.[9].role', 'code': None}}
+Traceback (most recent call last):
+  File "/home/ravi/Projects/agent-chatbot/app.py", line 246, in run_agent
+    async for event in graph.astream_events(graph_input, config=config, version="v2"):
+    ...<47 lines>...
+            await _handle_interrupts(interrupts, thread_id, msg)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1516, in astream_events
+    async for event in event_stream:
+        yield event
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 1100, in _astream_events_implementation_v2
+    await task
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 289, in __await__
+    return self.result()  # May raise too.
+           ~~~~~~~~~~~^^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 199, in result
+    raise self._exception.with_traceback(self._exception_tb)
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 304, in __step_run_and_handle_result
+    result = coro.send(None)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 1055, in consume_astream
+    async for _ in event_streamer.tap_output_aiter(run_id, stream):
+        # All the content will be picked up
+        pass
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 199, in tap_output_aiter
+    first = await anext(output, sentinel)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/pregel/main.py", line 3111, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/pregel/_runner.py", line 304, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/pregel/_retry.py", line 206, in arun_with_retry
+    async for _ in task.proc.astream(task.input, config):
+        pass
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 839, in astream
+    output = await asyncio.create_task(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _consume_aiter(aiterator), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 286, in __await__
+    yield self  # This tells Task to wait for completion.
+    ^^^^^^^^^^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 375, in __wakeup
+    future.result()
+    ~~~~~~~~~~~~~^^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 199, in result
+    raise self._exception.with_traceback(self._exception_tb)
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 304, in __step_run_and_handle_result
+    result = coro.send(None)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 904, in _consume_aiter
+    async for chunk in it:
+    ...<8 lines>...
+            output = chunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 199, in tap_output_aiter
+    first = await anext(output, sentinel)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1589, in atransform
+    async for ichunk in input:
+    ...<14 lines>...
+                final = ichunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1589, in atransform
+    async for ichunk in input:
+    ...<14 lines>...
+                final = ichunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1170, in astream
+    yield await self.ainvoke(input, config, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 473, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/agent/graph.py", line 100, in llm_node
+    response = await llm_with_tools.ainvoke(messages)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 5708, in ainvoke
+    return await self.bound.ainvoke(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 477, in ainvoke
+    llm_result = await self.agenerate_prompt(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 1212, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+        prompt_messages, stop=stop, callbacks=callbacks, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 1170, in agenerate
+    raise exceptions[0]
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 304, in __step_run_and_handle_result
+    result = coro.send(None)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 1396, in _agenerate_with_cache
+    async for chunk in self._astream(messages, stop=stop, **kwargs):
+    ...<21 lines>...
+        yielded = True
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_openai/chat_models/base.py", line 3190, in _astream
+    async for chunk in super()._astream(*args, **kwargs):
+        yield chunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_openai/chat_models/base.py", line 1692, in _astream
+    _handle_openai_bad_request(e)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_openai/chat_models/base.py", line 1667, in _astream
+    response = await self.async_client.create(**payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/openai/resources/chat/completions/completions.py", line 2714, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<49 lines>...
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/openai/_base_client.py", line 1884, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/openai/_base_client.py", line 1669, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.BadRequestError: Error code: 400 - {'error': {'message': "An assistant message with 'tool_calls' must be followed by tool messages responding to each 'tool_call_id'. The following tool_call_ids did not have response messages: call_QGBw0Sg7SPKRscaApJOOK3dU", 'type': 'invalid_request_error', 'param': 'messages.[9].role', 'code': None}}
+During task with name 'llm' and id '0189085f-1a58-87e8-a43b-6af3f054f114'
+2026-03-26 18:39:03  [32mINFO    [0m  agent.app — ── run_agent complete  thread=6ef33980
+2026-03-26 18:41:00  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=7512cc64-526b-4d98-a1ae-0b4213d5dba8
+2026-03-26 18:41:01  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:41:07  [32mINFO    [0m  agent.app — ◀ User message  thread=7512cc64  len=24
+2026-03-26 18:41:07  [32mINFO    [0m  agent.app — ── run_agent  thread=7512cc64  resume=False
+2026-03-26 18:41:07  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 1 messages)
+2026-03-26 18:41:09  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:41:09  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:41:09  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:41:09  [32mINFO    [0m  agent.app — ── run_agent complete  thread=7512cc64
+2026-03-26 18:41:21  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=list_directory  grant_session=False
+2026-03-26 18:41:21  [32mINFO    [0m  agent.app — ── run_agent  thread=7512cc64  resume=True
+2026-03-26 18:41:21  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:41:21  [32mINFO    [0m  agent.graph — ✔ User approved: list_directory
+2026-03-26 18:41:21  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:41:21  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:41:21  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': '.'}
+2026-03-26 18:41:21  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=509
+2026-03-26 18:41:21  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot**
+
+  📂 .chainlit/
+  📂 .files/
+  📂 .venv/
+  📂 __pycache__/
+  📂 agent/
+  📂 logs/
+  📂 skills/
+  📄 .env (1.6KB)
+  📄 .env.example (1.5KB)
+  📄 .python-version (5B)
+  📄 README.md (4.9KB)
+  📄 TODO.Md (313B)
+  📄 app.py (20.8KB)
+  📄 chainlit.md (761B)
+  📄 export_graph.py (1.2KB)
+  📄 graph.png (14.4KB)
+  📄 main.py (91B)
+  📄 pyproject.toml (159B)
+  📄 requirements.txt (558B)
+  📄 run.bat (1.9KB)
+  📄 run.sh (2.3KB)
+  📄 test_file.md (130B)
+  📄 uv.lock (133B)
+
+Total: 7 dirs,
+2026-03-26 18:41:21  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 3 messages)
+2026-03-26 18:41:25  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:41:25  [32mINFO    [0m  agent.app — ── run_agent complete  thread=7512cc64
+2026-03-26 18:41:36  [32mINFO    [0m  agent.app — ◀ User message  thread=7512cc64  len=19
+2026-03-26 18:41:36  [32mINFO    [0m  agent.app — ── run_agent  thread=7512cc64  resume=False
+2026-03-26 18:41:36  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 5 messages)
+2026-03-26 18:41:37  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['read_file']
+2026-03-26 18:41:37  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'app.py'}
+2026-03-26 18:41:37  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:41:37  [32mINFO    [0m  agent.app — ── run_agent complete  thread=7512cc64
+2026-03-26 18:41:42  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=read_file  grant_session=False
+2026-03-26 18:41:42  [32mINFO    [0m  agent.app — ── run_agent  thread=7512cc64  resume=True
+2026-03-26 18:41:42  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'app.py'}
+2026-03-26 18:41:42  [32mINFO    [0m  agent.graph — ✔ User approved: read_file
+2026-03-26 18:41:42  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:41:42  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:41:42  [32mINFO    [0m  agent.app — ⏳ Tool START: read_file  input={'path': 'app.py'}
+2026-03-26 18:41:42  [32mINFO    [0m  agent.app — ✅ Tool END:   read_file  output_len=25263
+2026-03-26 18:41:42  DEBUG     agent.app —   Tool output: 📄 **app.py** (577 lines, 21343 bytes)
+
+```
+   1 | """
+   2 | Agent Chatbot — Chainlit Frontend
+   3 | ==================================
+   4 | A Claude Code-like agent chatbot with:
+   5 |   - File read/write/edit/delete tools
+   6 |   - Web search
+   7 |   - MCP connector support (auto-generates skill.md)
+   8 |   - Tool approval UI (approve / deny / grant session permission)
+   9 |   - Persistent conversation memory via LangGraph checkpointing
+  10 | """
+  11 | 
+  12 | import json
+  13 | impo
+2026-03-26 18:41:42  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 7 messages)
+2026-03-26 18:41:48  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:41:48  [32mINFO    [0m  agent.app — ── run_agent complete  thread=7512cc64
+2026-03-26 18:41:59  [32mINFO    [0m  agent.app — ◀ User message  thread=7512cc64  len=31
+2026-03-26 18:41:59  [32mINFO    [0m  agent.app — ── run_agent  thread=7512cc64  resume=False
+2026-03-26 18:41:59  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 9 messages)
+2026-03-26 18:42:44  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=9aba13e1-3654-43ea-a147-7daa0ca47f1a
+2026-03-26 18:42:44  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:42:54  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:42:54  [32mINFO    [0m  agent.app — ── run_agent complete  thread=7512cc64
+2026-03-26 18:43:16  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=19
+2026-03-26 18:43:16  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:43:16  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 1 messages)
+2026-03-26 18:43:18  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:43:18  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:43:26  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=29
+2026-03-26 18:43:26  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:43:26  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 3 messages)
+2026-03-26 18:43:27  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:43:27  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:43:27  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:43:27  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:43:29  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=list_directory  grant_session=True
+2026-03-26 18:43:29  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=True
+2026-03-26 18:43:29  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:43:29  [32mINFO    [0m  agent.graph — ✔ User approved: list_directory
+2026-03-26 18:43:29  [32mINFO    [0m  agent.graph — 🔐 Session permission granted for: list_directory
+2026-03-26 18:43:29  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:43:29  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:43:29  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': '.'}
+2026-03-26 18:43:29  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=509
+2026-03-26 18:43:29  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot**
+
+  📂 .chainlit/
+  📂 .files/
+  📂 .venv/
+  📂 __pycache__/
+  📂 agent/
+  📂 logs/
+  📂 skills/
+  📄 .env (1.6KB)
+  📄 .env.example (1.5KB)
+  📄 .python-version (5B)
+  📄 README.md (4.9KB)
+  📄 TODO.Md (313B)
+  📄 app.py (20.8KB)
+  📄 chainlit.md (761B)
+  📄 export_graph.py (1.2KB)
+  📄 graph.png (14.4KB)
+  📄 main.py (91B)
+  📄 pyproject.toml (159B)
+  📄 requirements.txt (558B)
+  📄 run.bat (1.9KB)
+  📄 run.sh (2.3KB)
+  📄 test_file.md (130B)
+  📄 uv.lock (133B)
+
+Total: 7 dirs,
+2026-03-26 18:43:29  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 5 messages)
+2026-03-26 18:43:34  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:43:34  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:43:42  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=19
+2026-03-26 18:43:42  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:43:42  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 7 messages)
+2026-03-26 18:43:44  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:43:44  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:43:47  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=3
+2026-03-26 18:43:47  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:43:47  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 9 messages)
+2026-03-26 18:43:49  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['read_file']
+2026-03-26 18:43:49  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'run.bat'}
+2026-03-26 18:43:49  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:43:49  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:43:52  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=read_file  grant_session=True
+2026-03-26 18:43:52  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=True
+2026-03-26 18:43:52  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'run.bat'}
+2026-03-26 18:43:52  [32mINFO    [0m  agent.graph — ✔ User approved: read_file
+2026-03-26 18:43:52  [32mINFO    [0m  agent.graph — 🔐 Session permission granted for: read_file
+2026-03-26 18:43:52  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:43:52  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:43:52  [32mINFO    [0m  agent.app — ⏳ Tool START: read_file  input={'path': 'run.bat'}
+2026-03-26 18:43:52  [32mINFO    [0m  agent.app — ✅ Tool END:   read_file  output_len=1451
+2026-03-26 18:43:52  DEBUG     agent.app —   Tool output: 📄 **run.bat** (37 lines, 1920 bytes)
+
+```
+   1 | @echo off
+   2 | REM ─────────────────────────────────────────────────────────────────────────────
+   3 | REM Agent Chatbot — quick-start script for Windows using uv
+   4 | REM ─────────────────────────────────────────────────────────────────────────────
+   5 | 
+   6 | REM ── 1. Check uv ──────────────────────────────────────────────────────────────
+   7 | where uv >nul 2>nul
+   8 | if %ERRORLEVEL% NEQ 0 (
+   9 |     echo [*] uv not found. Install
+2026-03-26 18:43:52  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 11 messages)
+2026-03-26 18:44:00  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:44:00  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:44:06  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=19
+2026-03-26 18:44:06  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:44:06  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 13 messages)
+2026-03-26 18:44:08  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['read_file']
+2026-03-26 18:44:08  [32mINFO    [0m  agent.graph — ✔ Auto-approved (session permission): read_file
+2026-03-26 18:44:08  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:44:08  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:44:08  [32mINFO    [0m  agent.app — ⏳ Tool START: read_file  input={'path': 'run.sh'}
+2026-03-26 18:44:08  [32mINFO    [0m  agent.app — ✅ Tool END:   read_file  output_len=1936
+2026-03-26 18:44:08  DEBUG     agent.app —   Tool output: 📄 **run.sh** (48 lines, 2328 bytes)
+
+```
+   1 | #!/usr/bin/env bash
+   2 | # ─────────────────────────────────────────────────────────────────────────────
+   3 | # Agent Chatbot — quick-start script using uv
+   4 | # Run:  chmod +x run.sh && ./run.sh
+   5 | # ─────────────────────────────────────────────────────────────────────────────
+   6 | set -e
+   7 | 
+   8 | # ── 1. Check uv is installed ─────────────────────────────────────────────────
+   9 | if ! command -v uv &>/dev/null; then
+  10 |   
+2026-03-26 18:44:08  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 15 messages)
+2026-03-26 18:44:17  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:44:17  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:45:17  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=52
+2026-03-26 18:45:17  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:45:17  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 17 messages)
+2026-03-26 18:45:19  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:45:19  [32mINFO    [0m  agent.graph — ✔ Auto-approved (session permission): list_directory
+2026-03-26 18:45:19  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:45:19  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:45:19  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': 'agent', 'pattern': '*.py'}
+2026-03-26 18:45:19  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=155
+2026-03-26 18:45:19  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot/agent**
+
+  📄 __init__.py (16B)
+  📄 graph.py (8.6KB)
+  📄 logger.py (2.8KB)
+  📄 state.py (659B)
+
+Total: 0 dirs, 4 files
+2026-03-26 18:45:19  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 19 messages)
+2026-03-26 18:45:21  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:45:21  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:45:37  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=31
+2026-03-26 18:45:37  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:45:37  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 21 messages)
+2026-03-26 18:45:41  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:45:41  [32mINFO    [0m  agent.graph — ✔ Auto-approved (session permission): list_directory
+2026-03-26 18:45:41  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:45:41  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:45:41  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': 'mcp', 'pattern': 'connectors.py'}
+2026-03-26 18:45:41  [32mINFO    [0m  agent.app — ❌ Tool END:   list_directory  output_len=26
+2026-03-26 18:45:41  DEBUG     agent.app —   Tool output: ❌ Directory not found: mcp
+2026-03-26 18:45:41  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 23 messages)
+2026-03-26 18:45:43  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:45:43  [32mINFO    [0m  agent.app — ── run_agent complete  thread=9aba13e1
+2026-03-26 18:45:55  [32mINFO    [0m  agent.app — ◀ User message  thread=9aba13e1  len=52
+2026-03-26 18:45:55  [32mINFO    [0m  agent.app — ── run_agent  thread=9aba13e1  resume=False
+2026-03-26 18:45:55  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 25 messages)
+2026-03-26 18:45:59  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:45:59  [32mINFO    [0m  agent.graph — ✔ Auto-approved (session permission): list_directory
+2026-03-26 18:45:59  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:45:59  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:45:59  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': '.', 'pattern': '**/*'}
+2026-03-26 18:46:00  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=420388
+2026-03-26 18:46:00  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot**
+
+  📂 .chainlit/
+  📂 translations/
+  📂 .files/
+  📂 .venv/
+  📂 bin/
+  📂 include/
+  📂 site/
+  📂 python3.13/
+  📂 greenlet/
+  📂 lib/
+  📂 python3.13/
+  📂 site-packages/
+  📂 Lazify-0.4.0.dist-info/
+  📂 __pycache__/
+  📂 _yaml/
+  📂 aiofiles/
+  📂 __pycache__/
+  📂 tempfile/
+  📂 __pycache__/
+  📂 threadpool/
+  📂 __pycache__/
+  📂 aiofiles-24.1.0.dist-info/
+  📂 licenses/
+  📂 aiohappyeyeballs/
+  📂 __pycache__/
+  📂 aiohappyeyeballs-2.6.1.dist-info/
+  📂 aiohttp/
+  📂 .hash/
+
+2026-03-26 18:46:00  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 27 messages)
+2026-03-26 18:46:04  [31mERROR   [0m  agent.app — Agent error  thread=9aba13e1: Error code: 429 - {'error': {'message': 'Request too large for gpt-4o in organization org-bCv95kpPYdqd720pLt1FLPBU on tokens per min (TPM): Limit 30000, Requested 119569. The input or output tokens must be reduced in order to run successfully. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}
+Traceback (most recent call last):
+  File "/home/ravi/Projects/agent-chatbot/app.py", line 248, in run_agent
+    async for event in graph.astream_events(graph_input, config=config, version="v2"):
+    ...<48 lines>...
+            interrupt_shown = True
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1516, in astream_events
+    async for event in event_stream:
+        yield event
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 1100, in _astream_events_implementation_v2
+    await task
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 289, in __await__
+    return self.result()  # May raise too.
+           ~~~~~~~~~~~^^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 199, in result
+    raise self._exception.with_traceback(self._exception_tb)
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 304, in __step_run_and_handle_result
+    result = coro.send(None)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 1055, in consume_astream
+    async for _ in event_streamer.tap_output_aiter(run_id, stream):
+        # All the content will be picked up
+        pass
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 222, in tap_output_aiter
+    async for chunk in output:
+    ...<4 lines>...
+        yield chunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/pregel/main.py", line 3111, in astream
+    async for _ in runner.atick(
+    ...<16 lines>...
+            yield o
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/pregel/_runner.py", line 304, in atick
+    await arun_with_retry(
+    ...<15 lines>...
+    )
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/pregel/_retry.py", line 206, in arun_with_retry
+    async for _ in task.proc.astream(task.input, config):
+        pass
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 839, in astream
+    output = await asyncio.create_task(
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+        _consume_aiter(aiterator), context=context
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 286, in __await__
+    yield self  # This tells Task to wait for completion.
+    ^^^^^^^^^^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 375, in __wakeup
+    future.result()
+    ~~~~~~~~~~~~~^^
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/futures.py", line 199, in result
+    raise self._exception.with_traceback(self._exception_tb)
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 304, in __step_run_and_handle_result
+    result = coro.send(None)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 904, in _consume_aiter
+    async for chunk in it:
+    ...<8 lines>...
+            output = chunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/tracers/event_stream.py", line 199, in tap_output_aiter
+    first = await anext(output, sentinel)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1589, in atransform
+    async for ichunk in input:
+    ...<14 lines>...
+                final = ichunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1589, in atransform
+    async for ichunk in input:
+    ...<14 lines>...
+                final = ichunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 1170, in astream
+    yield await self.ainvoke(input, config, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langgraph/_internal/_runnable.py", line 473, in ainvoke
+    ret = await self.afunc(*args, **kwargs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/agent/graph.py", line 100, in llm_node
+    response = await llm_with_tools.ainvoke(messages)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/runnables/base.py", line 5708, in ainvoke
+    return await self.bound.ainvoke(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<3 lines>...
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 477, in ainvoke
+    llm_result = await self.agenerate_prompt(
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    ...<8 lines>...
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 1212, in agenerate_prompt
+    return await self.agenerate(
+           ^^^^^^^^^^^^^^^^^^^^^
+        prompt_messages, stop=stop, callbacks=callbacks, **kwargs
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 1170, in agenerate
+    raise exceptions[0]
+  File "/home/ravi/.local/share/uv/python/cpython-3.13.2-linux-x86_64-gnu/lib/python3.13/asyncio/tasks.py", line 304, in __step_run_and_handle_result
+    result = coro.send(None)
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_core/language_models/chat_models.py", line 1396, in _agenerate_with_cache
+    async for chunk in self._astream(messages, stop=stop, **kwargs):
+    ...<21 lines>...
+        yielded = True
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_openai/chat_models/base.py", line 3190, in _astream
+    async for chunk in super()._astream(*args, **kwargs):
+        yield chunk
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_openai/chat_models/base.py", line 1694, in _astream
+    _handle_openai_api_error(e)
+    ~~~~~~~~~~~~~~~~~~~~~~~~^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/langchain_openai/chat_models/base.py", line 1667, in _astream
+    response = await self.async_client.create(**payload)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/openai/resources/chat/completions/completions.py", line 2714, in create
+    return await self._post(
+           ^^^^^^^^^^^^^^^^^
+    ...<49 lines>...
+    )
+    ^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/openai/_base_client.py", line 1884, in post
+    return await self.request(cast_to, opts, stream=stream, stream_cls=stream_cls)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ravi/Projects/agent-chatbot/.venv/lib/python3.13/site-packages/openai/_base_client.py", line 1669, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'Request too large for gpt-4o in organization org-bCv95kpPYdqd720pLt1FLPBU on tokens per min (TPM): Limit 30000, Requested 119569. The input or output tokens must be reduced in order to run successfully. Visit https://platform.openai.com/account/rate-limits to learn more.', 'type': 'tokens', 'param': None, 'code': 'rate_limit_exceeded'}}
+During task with name 'llm' and id 'dd33441a-8bf9-3bfe-f325-2d55b5906703'
+2026-03-26 18:49:51  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=09f048b2-8a62-449f-9a37-32eeb4d1b188
+2026-03-26 18:49:51  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:50:46  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=97044094-2076-47a6-801b-36d08fd350f9
+2026-03-26 18:50:47  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:50:54  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=1e283160-9660-4cea-96cc-2fa5044a99e8
+2026-03-26 18:50:54  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:51:48  [32mINFO    [0m  agent.app — ◀ User message  thread=1e283160  len=2
+2026-03-26 18:51:48  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=False
+2026-03-26 18:51:48  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 1 messages)
+2026-03-26 18:51:50  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:51:50  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:52:28  [32mINFO    [0m  agent.app — ◀ User message  thread=1e283160  len=45
+2026-03-26 18:52:28  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=False
+2026-03-26 18:52:28  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 3 messages)
+2026-03-26 18:52:30  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:52:30  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:52:30  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:52:30  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:52:36  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=list_directory  grant_session=False
+2026-03-26 18:52:36  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=True
+2026-03-26 18:52:36  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 18:52:36  [32mINFO    [0m  agent.graph — ✔ User approved: list_directory
+2026-03-26 18:52:36  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:52:36  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:52:36  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': '.'}
+2026-03-26 18:52:36  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=509
+2026-03-26 18:52:36  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot**
+
+  📂 .chainlit/
+  📂 .files/
+  📂 .venv/
+  📂 __pycache__/
+  📂 agent/
+  📂 logs/
+  📂 skills/
+  📄 .env (1.6KB)
+  📄 .env.example (1.5KB)
+  📄 .python-version (5B)
+  📄 README.md (4.9KB)
+  📄 TODO.Md (313B)
+  📄 app.py (22.7KB)
+  📄 chainlit.md (761B)
+  📄 export_graph.py (1.2KB)
+  📄 graph.png (14.4KB)
+  📄 main.py (91B)
+  📄 pyproject.toml (159B)
+  📄 requirements.txt (558B)
+  📄 run.bat (1.9KB)
+  📄 run.sh (2.3KB)
+  📄 test_file.md (130B)
+  📄 uv.lock (133B)
+
+Total: 7 dirs,
+2026-03-26 18:52:36  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 5 messages)
+2026-03-26 18:52:39  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:52:39  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:52:58  [32mINFO    [0m  agent.app — ◀ User message  thread=1e283160  len=40
+2026-03-26 18:52:58  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=False
+2026-03-26 18:52:58  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 7 messages)
+2026-03-26 18:53:00  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 18:53:00  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': 'agent/mcp'}
+2026-03-26 18:53:00  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:53:00  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:53:05  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=list_directory  grant_session=False
+2026-03-26 18:53:05  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=True
+2026-03-26 18:53:05  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': 'agent/mcp'}
+2026-03-26 18:53:05  [32mINFO    [0m  agent.graph — ✔ User approved: list_directory
+2026-03-26 18:53:05  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:53:05  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:53:05  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': 'agent/mcp'}
+2026-03-26 18:53:05  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=166
+2026-03-26 18:53:05  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot/agent/mcp**
+
+  📂 __pycache__/
+  📄 __init__.py (92B)
+  📄 connector.py (6.0KB)
+  📄 skill_writer.py (4.6KB)
+
+Total: 1 dirs, 3 files
+2026-03-26 18:53:05  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 9 messages)
+2026-03-26 18:53:07  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:53:07  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:53:30  [32mINFO    [0m  agent.app — ◀ User message  thread=1e283160  len=78
+2026-03-26 18:53:30  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=False
+2026-03-26 18:53:30  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 11 messages)
+2026-03-26 18:53:32  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['read_file']
+2026-03-26 18:53:32  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'agent/mcp/connector.py'}
+2026-03-26 18:53:32  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:53:32  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:53:34  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=read_file  grant_session=False
+2026-03-26 18:53:34  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=True
+2026-03-26 18:53:34  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'agent/mcp/connector.py'}
+2026-03-26 18:53:34  [32mINFO    [0m  agent.graph — ✔ User approved: read_file
+2026-03-26 18:53:34  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:53:34  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:53:34  [32mINFO    [0m  agent.app — ⏳ Tool START: read_file  input={'path': 'agent/mcp/connector.py'}
+2026-03-26 18:53:34  [32mINFO    [0m  agent.app — ✅ Tool END:   read_file  output_len=7440
+2026-03-26 18:53:34  DEBUG     agent.app —   Tool output: 📄 **connector.py** (177 lines, 6153 bytes)
+
+```
+   1 | """
+   2 | MCP (Model Context Protocol) Connector Manager.
+   3 | 
+   4 | Handles dynamic loading of MCP servers as LangChain tools,
+   5 | and auto-generates skill.md documentation for each connector.
+   6 | """
+   7 | 
+   8 | import json
+   9 | import os
+  10 | import asyncio
+  11 | from pathlib import Path
+  12 | from typing import Any, Optional
+  13 | from datetime import datetime
+  14 | 
+  15 | from .skill_writer import SkillWriter
+  16
+2026-03-26 18:53:34  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 13 messages)
+2026-03-26 18:53:37  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:53:37  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:53:53  [32mINFO    [0m  agent.app — ◀ User message  thread=1e283160  len=3
+2026-03-26 18:53:53  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=False
+2026-03-26 18:53:53  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 15 messages)
+2026-03-26 18:53:55  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['write_file']
+2026-03-26 18:53:55  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: write_file  args={'path': 'mcp_config.json', 'content': '{}', 'overwrite': False}
+2026-03-26 18:53:55  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 18:53:55  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:54:01  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=write_file  grant_session=False
+2026-03-26 18:54:01  [32mINFO    [0m  agent.app — ── run_agent  thread=1e283160  resume=True
+2026-03-26 18:54:01  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: write_file  args={'path': 'mcp_config.json', 'content': '{}', 'overwrite': False}
+2026-03-26 18:54:01  [32mINFO    [0m  agent.graph — ✔ User approved: write_file
+2026-03-26 18:54:01  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 18:54:01  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 18:54:01  [32mINFO    [0m  agent.app — ⏳ Tool START: write_file  input={'path': 'mcp_config.json', 'content': '{}', 'overwrite': False}
+2026-03-26 18:54:01  [32mINFO    [0m  agent.app — ✅ Tool END:   write_file  output_len=81
+2026-03-26 18:54:01  DEBUG     agent.app —   Tool output: ✅ Written 1 lines (2 bytes) to: /home/ravi/Projects/agent-chatbot/mcp_config.json
+2026-03-26 18:54:01  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 17 messages)
+2026-03-26 18:54:03  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 18:54:03  [32mINFO    [0m  agent.app — ── run_agent complete  thread=1e283160
+2026-03-26 18:54:39  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=dcc758e3-caa9-4ee9-8cb2-9f0df3910109
+2026-03-26 18:54:40  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 18:56:31  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=5c6d515e-c272-4662-b49e-5d777cffe034
+2026-03-26 18:56:32  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 19:05:58  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=b4932f25-2f21-44eb-aa42-705c12a90183
+2026-03-26 19:05:58  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 19:06:16  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /tools
+2026-03-26 19:06:55  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /mcp
+2026-03-26 19:07:09  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /permissions
+2026-03-26 19:07:30  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /clear
+2026-03-26 19:16:19  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=d71c6cf6-7310-4df0-bf9f-6e386e8d1a8d
+2026-03-26 19:16:19  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 19:16:47  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=31e8af6d-24b8-4421-b4ae-2eeb3792110e
+2026-03-26 19:16:48  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 19:17:04  [32mINFO    [0m  agent.app — ◀ User message  thread=31e8af6d  len=2
+2026-03-26 19:17:04  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=False
+2026-03-26 19:17:04  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 1 messages)
+2026-03-26 19:17:07  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 19:17:07  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:17:12  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /tokens
+2026-03-26 19:17:32  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /compact
+2026-03-26 19:17:46  [32mINFO    [0m  agent.app — ◀ User message  thread=31e8af6d  len=18
+2026-03-26 19:17:46  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=False
+2026-03-26 19:17:46  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 3 messages)
+2026-03-26 19:17:50  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 19:17:50  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:18:23  [32mINFO    [0m  agent.app — ◀ User message  thread=31e8af6d  len=302
+2026-03-26 19:18:23  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=False
+2026-03-26 19:18:23  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 5 messages)
+2026-03-26 19:18:27  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 19:18:27  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:18:47  [32mINFO    [0m  agent.app — ◀ User message  thread=31e8af6d  len=26
+2026-03-26 19:18:47  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=False
+2026-03-26 19:18:47  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 7 messages)
+2026-03-26 19:18:50  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['list_directory']
+2026-03-26 19:18:50  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 19:18:50  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 19:18:50  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:18:53  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=list_directory  grant_session=False
+2026-03-26 19:18:53  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=True
+2026-03-26 19:18:53  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: list_directory  args={'path': '.'}
+2026-03-26 19:18:53  [32mINFO    [0m  agent.graph — ✔ User approved: list_directory
+2026-03-26 19:18:53  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 19:18:53  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 19:18:53  [32mINFO    [0m  agent.app — ⏳ Tool START: list_directory  input={'path': '.'}
+2026-03-26 19:18:53  [32mINFO    [0m  agent.app — ✅ Tool END:   list_directory  output_len=534
+2026-03-26 19:18:53  DEBUG     agent.app —   Tool output: 📁 **/home/ravi/Projects/agent-chatbot**
+
+  📂 .chainlit/
+  📂 .files/
+  📂 .venv/
+  📂 __pycache__/
+  📂 agent/
+  📂 logs/
+  📂 skills/
+  📄 .env (1.6KB)
+  📄 .env.example (1.5KB)
+  📄 .python-version (5B)
+  📄 README.md (4.9KB)
+  📄 TODO.Md (313B)
+  📄 app.py (28.6KB)
+  📄 chainlit.md (761B)
+  📄 export_graph.py (1.2KB)
+  📄 graph.png (14.4KB)
+  📄 main.py (91B)
+  📄 mcp_config.json (2B)
+  📄 pyproject.toml (159B)
+  📄 requirements.txt (558B)
+  📄 run.bat (1.9KB)
+  📄 run.sh (2.3KB)
+  📄 test_file.md (130B)
+  📄 uv.lo
+2026-03-26 19:18:53  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 9 messages)
+2026-03-26 19:18:55  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['read_file']
+2026-03-26 19:18:55  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'mcp_config.json'}
+2026-03-26 19:18:55  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 19:18:55  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:18:57  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=read_file  grant_session=False
+2026-03-26 19:18:57  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=True
+2026-03-26 19:18:57  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: read_file  args={'path': 'mcp_config.json'}
+2026-03-26 19:18:57  [32mINFO    [0m  agent.graph — ✔ User approved: read_file
+2026-03-26 19:18:57  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 19:18:57  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 19:18:57  [32mINFO    [0m  agent.app — ⏳ Tool START: read_file  input={'path': 'mcp_config.json'}
+2026-03-26 19:18:57  [32mINFO    [0m  agent.app — ✅ Tool END:   read_file  output_len=59
+2026-03-26 19:18:57  DEBUG     agent.app —   Tool output: 📄 **mcp_config.json** (1 lines, 2 bytes)
+
+```
+   1 | {}
+```
+2026-03-26 19:18:57  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 11 messages)
+2026-03-26 19:19:03  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 19:19:03  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:19:11  [32mINFO    [0m  agent.app — ◀ User message  thread=31e8af6d  len=3
+2026-03-26 19:19:11  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=False
+2026-03-26 19:19:11  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 13 messages)
+2026-03-26 19:19:17  [32mINFO    [0m  agent.graph — ◆ LLM wants to call tool(s): ['write_file']
+2026-03-26 19:19:17  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: write_file  args={'path': 'mcp_config.json', 'content': '{\n  "mcpServers": {\n    "filesystem": {\n      "command": "npx",\n      "args": [\n        "-y",\n        "@modelcontextprotocol/server-filesystem",\n        "/Users/username/Desktop",\n        "/path/to/other/allowed/dir"\n      ]\n    }\n  }\n}', 'overwrite': True}
+2026-03-26 19:19:17  [32mINFO    [0m  agent.app — ⏸ Graph paused — next nodes: ['approval']
+2026-03-26 19:19:17  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:19:19  [32mINFO    [0m  agent.app — ◀ User decision: approve  tool=write_file  grant_session=False
+2026-03-26 19:19:19  [32mINFO    [0m  agent.app — ── run_agent  thread=31e8af6d  resume=True
+2026-03-26 19:19:19  [32mINFO    [0m  agent.graph — ⏸ Interrupting for user approval: write_file  args={'path': 'mcp_config.json', 'content': '{\n  "mcpServers": {\n    "filesystem": {\n      "command": "npx",\n      "args": [\n        "-y",\n        "@modelcontextprotocol/server-filesystem",\n        "/Users/username/Desktop",\n        "/path/to/other/allowed/dir"\n      ]\n    }\n  }\n}', 'overwrite': True}
+2026-03-26 19:19:19  [32mINFO    [0m  agent.graph — ✔ User approved: write_file
+2026-03-26 19:19:19  [32mINFO    [0m  agent.graph — ► Approval summary — approved: 1  denied: 0
+2026-03-26 19:19:19  [32mINFO    [0m  agent.graph — → Routing: approval → tools
+2026-03-26 19:19:19  [32mINFO    [0m  agent.app — ⏳ Tool START: write_file  input={'path': 'mcp_config.json', 'content': '{\n  "mcpServers": {\n    "filesystem": {\n      "command": "npx",\n      "args": [\n        "-y",\n        "@modelcontextprotocol/server-filesystem",\n        "/Users/username/Desktop",\n        "/path/to/other/allowed/dir"\n      ]\n    }\n  }\n}', 'overwrite': True}
+2026-03-26 19:19:19  [32mINFO    [0m  agent.app — ✅ Tool END:   write_file  output_len=84
+2026-03-26 19:19:19  DEBUG     agent.app —   Tool output: ✅ Written 13 lines (236 bytes) to: /home/ravi/Projects/agent-chatbot/mcp_config.json
+2026-03-26 19:19:19  [32mINFO    [0m  agent.graph — ► LLM node — invoking model (history: 15 messages)
+2026-03-26 19:19:22  [32mINFO    [0m  agent.graph — ◆ LLM produced a text response (no tool calls)
+2026-03-26 19:19:22  [32mINFO    [0m  agent.app — ── run_agent complete  thread=31e8af6d
+2026-03-26 19:19:30  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /compact
+2026-03-26 19:19:30  [32mINFO    [0m  agent.tokens — Compacting: summarising 12 messages (968 tokens), keeping 4 recent
+2026-03-26 19:19:36  [32mINFO    [0m  agent.tokens — Compaction complete: 1152 → 462 tokens (saved 690, 60% reduction)
+2026-03-26 19:21:41  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=c637c78a-b6af-413b-b69d-343c98f0a621
+2026-03-26 19:21:42  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 19:21:57  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=a625efcb-4cee-4521-8467-9c2df8870e07
+2026-03-26 19:21:57  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
+2026-03-26 19:21:59  [32mINFO    [0m  agent.app — ◀ Slash command (command field): /mcp
+2026-03-26 19:23:08  [32mINFO    [0m  agent.app — ═══ New session started  thread_id=362ff893-ff07-4d8a-836b-14a2d978f2bb
+2026-03-26 19:23:09  [32mINFO    [0m  agent.app — LLM provider: OpenAI GPT
