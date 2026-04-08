@@ -76,27 +76,72 @@ def count_message_tokens(msg: BaseMessage) -> int:
 
 
 def count_tokens(messages: list[BaseMessage]) -> int:
-    """Count total tokens across all messages."""
+    """Count total tokens across all messages (includes SystemMessage)."""
     return sum(count_message_tokens(m) for m in messages)
 
 
-def token_stats(messages: list[BaseMessage], limit: int) -> dict:
-    """Return token usage stats."""
-    used = count_tokens(messages)
-    pct = (used / limit * 100) if limit > 0 else 0
+def extract_llm_usage(messages: list[BaseMessage]) -> dict:
+    """
+    Sum actual token usage reported by the LLM from AIMessage.response_metadata.
+
+    Supports Anthropic (input_tokens/output_tokens) and OpenAI (prompt_tokens/completion_tokens).
+    Returns dict with input_tokens, output_tokens, total_tokens.
+    """
+    input_tokens = 0
+    output_tokens = 0
+
+    for msg in messages:
+        if not isinstance(msg, AIMessage):
+            continue
+        meta = getattr(msg, "response_metadata", {}) or {}
+
+        # Anthropic format
+        usage = meta.get("usage", {})
+        if usage:
+            input_tokens += usage.get("input_tokens", 0)
+            output_tokens += usage.get("output_tokens", 0)
+            continue
+
+        # OpenAI format
+        token_usage = meta.get("token_usage", {})
+        if token_usage:
+            input_tokens += token_usage.get("prompt_tokens", 0)
+            output_tokens += token_usage.get("completion_tokens", 0)
+
     return {
-        "used": used,
+        "input_tokens": input_tokens,
+        "output_tokens": output_tokens,
+        "total_tokens": input_tokens + output_tokens,
+    }
+
+
+def token_stats(messages: list[BaseMessage], limit: int) -> dict:
+    """Return token usage stats — tiktoken estimate + actual LLM counts."""
+    # Tiktoken estimate (includes system messages)
+    tiktoken_used = count_tokens(messages)
+    pct = (tiktoken_used / limit * 100) if limit > 0 else 0
+
+    # Actual counts from LLM response metadata
+    llm_usage = extract_llm_usage(messages)
+
+    return {
+        # Tiktoken-based estimate
+        "used": tiktoken_used,
         "limit": limit,
         "percentage": round(pct, 1),
-        "remaining": max(limit - used, 0),
+        "remaining": max(limit - tiktoken_used, 0),
         "message_count": len(messages),
+        # Actual LLM reported counts
+        "llm_input_tokens": llm_usage["input_tokens"],
+        "llm_output_tokens": llm_usage["output_tokens"],
+        "llm_total_tokens": llm_usage["total_tokens"],
     }
 
 
 async def compact_messages(
     messages: list[BaseMessage],
     llm: BaseChatModel,
-    keep_recent: int = 4,
+    keep_recent: int = 0,
 ) -> list[BaseMessage]:
     """
     Summarise older messages and keep the most recent ones intact.

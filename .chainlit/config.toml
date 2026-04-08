@@ -22,6 +22,9 @@ unsafe_allow_html = false
 # Name shown in the sidebar header
 name = "Agent Chatbot"
 
+# Auto-submit slash commands on single Enter
+custom_js = "/public/commands.js"
+
 # Optional: path to a custom logo (relative to project root)
 # logo = "public/logo.png"
 

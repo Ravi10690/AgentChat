@@ -34,13 +34,44 @@ class MCPConnectorManager:
         self.tools: list = []
         self.skill_writer = SkillWriter(self.SKILLS_DIR)
         self._load_config()
+        self._startup_done = False
+
+    async def load_saved_servers(self):
+        """Connect to all servers defined in mcp_config.json on startup."""
+        if self._startup_done:
+            return
+        self._startup_done = True
+
+        if not self.connected_servers:
+            return
+
+        servers_to_load = dict(self.connected_servers)
+        for name, cfg in servers_to_load.items():
+            # Extract the base config fields needed for connection
+            config = {
+                "command": cfg.get("command", ""),
+                "args": cfg.get("args", []),
+                "env": cfg.get("env", {}),
+                "transport": cfg.get("transport", "stdio"),
+            }
+            if not config["command"]:
+                continue
+            try:
+                result = await self.connect_server(name, config)
+                print(f"✅ MCP '{name}' loaded: {result['tools_loaded']} tool(s)")
+            except Exception as e:
+                print(f"⚠️  MCP '{name}' failed to load: {e}")
 
     def _load_config(self):
         """Load saved MCP server configurations."""
         if self.CONFIG_FILE.exists():
             try:
                 with open(self.CONFIG_FILE) as f:
-                    self.connected_servers = json.load(f)
+                    data = json.load(f)
+                # Support both flat format and { "mcpServers": { ... } } wrapper
+                if "mcpServers" in data:
+                    data = data["mcpServers"]
+                self.connected_servers = data
             except Exception:
                 self.connected_servers = {}
 
@@ -102,24 +133,26 @@ class MCPConnectorManager:
         }
 
     async def _load_mcp_tools(self, name: str, config: dict) -> list:
-        """Load tools from an MCP server using langchain-mcp-adapters."""
+        """Load tools from an MCP server using langchain-mcp-adapters >= 0.1.0."""
         from langchain_mcp_adapters.client import MultiServerMCPClient
 
+        env = {**os.environ, **config.get("env", {})}
+        env.pop("PS1", None)  # Suppress "unexpanded variable reference" warning from MCP sessions
         server_config = {
             name: {
                 "command": config["command"],
                 "args": config.get("args", []),
-                "env": {**os.environ, **config.get("env", {})},
+                "env": env,
                 "transport": config.get("transport", "stdio"),
             }
         }
 
-        async with MultiServerMCPClient(server_config) as client:
-            tools = client.get_tools()
-            # Prefix tool names with server name to avoid conflicts
-            for tool in tools:
-                tool.name = f"{name}_{tool.name}"
-            return tools
+        client = MultiServerMCPClient(server_config)
+        tools = await client.get_tools()
+        # Prefix tool names with server name to avoid conflicts
+        for tool in tools:
+            tool.name = f"{name}_{tool.name}"
+        return tools
 
     def disconnect_server(self, name: str) -> bool:
         """Disconnect an MCP server and remove its tools."""

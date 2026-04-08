@@ -1,0 +1,168 @@
+# Skill: Filesystem MCP Connector
+
+> Auto-generated on 2026-04-08 01:53:25
+
+## Overview
+
+This skill provides access to the **filesystem** MCP server, which exposes 14 tool(s) to the agent.
+
+The agent should use these tools when the user's request involves filesystem-related actions.
+
+## Server Configuration
+
+- **Server name:** `filesystem`
+- **Command:** `npx -y @modelcontextprotocol/server-filesystem /home/ravi-ahuja/Projects/agent-chatbot`
+- **Transport:** `stdio`
+- **Tools available:** 14
+
+## When to Use This Skill
+
+Use tools from this connector when the user asks about or wants to interact with **filesystem**.
+
+Key use cases:
+- Any task that requires reading from or writing to filesystem
+- When the user mentions "filesystem" explicitly
+- When the user's intent matches the functionality of the tools below
+
+## Available Tools
+
+### `read_file`
+**Full tool name:** `filesystem_read_file`
+
+**Description:** Read the complete contents of a file as text. DEPRECATED: Use read_text_file instead.
+
+**Parameters:**
+  - No parameters
+
+### `read_text_file`
+**Full tool name:** `filesystem_read_text_file`
+
+**Description:** Read the complete contents of a file from the file system as text. Handles various text encodings and provides detailed error messages if the file cannot be read. Use this tool when you need to examine the contents of a single file. Use the 'head' parameter to read only the first N lines of a file, or the 'tail' parameter to read only the last N lines of a file. Operates on the file as text regardless of extension. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `read_media_file`
+**Full tool name:** `filesystem_read_media_file`
+
+**Description:** Read an image or audio file. Returns the base64 encoded data and MIME type. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `read_multiple_files`
+**Full tool name:** `filesystem_read_multiple_files`
+
+**Description:** Read the contents of multiple files simultaneously. This is more efficient than reading files one by one when you need to analyze or compare multiple files. Each file's content is returned with its path as a reference. Failed reads for individual files won't stop the entire operation. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `write_file`
+**Full tool name:** `filesystem_write_file`
+
+**Description:** Create a new file or completely overwrite an existing file with new content. Use with caution as it will overwrite existing files without warning. Handles text content with proper encoding. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `edit_file`
+**Full tool name:** `filesystem_edit_file`
+
+**Description:** Make line-based edits to a text file. Each edit replaces exact line sequences with new content. Returns a git-style diff showing the changes made. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `create_directory`
+**Full tool name:** `filesystem_create_directory`
+
+**Description:** Create a new directory or ensure a directory exists. Can create multiple nested directories in one operation. If the directory already exists, this operation will succeed silently. Perfect for setting up directory structures for projects or ensuring required paths exist. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `list_directory`
+**Full tool name:** `filesystem_list_directory`
+
+**Description:** Get a detailed listing of all files and directories in a specified path. Results clearly distinguish between files and directories with [FILE] and [DIR] prefixes. This tool is essential for understanding directory structure and finding specific files within a directory. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `list_directory_with_sizes`
+**Full tool name:** `filesystem_list_directory_with_sizes`
+
+**Description:** Get a detailed listing of all files and directories in a specified path, including sizes. Results clearly distinguish between files and directories with [FILE] and [DIR] prefixes. This tool is useful for understanding directory structure and finding specific files within a directory. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `directory_tree`
+**Full tool name:** `filesystem_directory_tree`
+
+**Description:** Get a recursive tree view of files and directories as a JSON structure. Each entry includes 'name', 'type' (file/directory), and 'children' for directories. Files have no children array, while directories always have a children array (which may be empty). The output is formatted with 2-space indentation for readability. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `move_file`
+**Full tool name:** `filesystem_move_file`
+
+**Description:** Move or rename files and directories. Can move files between directories and rename them in a single operation. If the destination exists, the operation will fail. Works across different directories and can be used for simple renaming within the same directory. Both source and destination must be within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `search_files`
+**Full tool name:** `filesystem_search_files`
+
+**Description:** Recursively search for files and directories matching a pattern. The patterns should be glob-style patterns that match paths relative to the working directory. Use pattern like '*.ext' to match files in current directory, and '**/*.ext' to match files in all subdirectories. Returns full paths to all matching items. Great for finding files when you don't know their exact location. Only searches within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `get_file_info`
+**Full tool name:** `filesystem_get_file_info`
+
+**Description:** Retrieve detailed metadata about a file or directory. Returns comprehensive information including size, creation time, last modified time, permissions, and type. This tool is perfect for understanding file characteristics without reading the actual content. Only works within allowed directories.
+
+**Parameters:**
+  - No parameters
+
+### `list_allowed_directories`
+**Full tool name:** `filesystem_list_allowed_directories`
+
+**Description:** Returns the list of directories that this server is allowed to access. Subdirectories within these allowed directories are also accessible. Use this to understand which directories and their nested paths are available before trying to access files.
+
+**Parameters:**
+  - No parameters
+
+
+## Usage Notes
+
+- All tool names are prefixed with `filesystem_` to avoid conflicts
+- Tools require the MCP server to be running
+- If a tool call fails, check that the server is properly configured
+- Tool parameters marked as **required** must always be provided
+
+## Error Handling
+
+If tools from this connector fail:
+1. Check that the server command is accessible in PATH
+2. Verify any required API keys or credentials are set in environment variables
+3. The server can be reconnected via the MCP connector panel in the sidebar
+
+## Configuration Reference
+
+```json
+{
+  "command": "npx",
+  "args": [
+    "-y",
+    "@modelcontextprotocol/server-filesystem",
+    "/home/ravi-ahuja/Projects/agent-chatbot"
+  ],
+  "transport": "stdio"
+}
+```

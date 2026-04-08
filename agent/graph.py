@@ -85,18 +85,20 @@ def build_graph(llm: BaseChatModel, extra_tools: list = None) -> tuple:
         """Call the LLM with conversation history."""
         log.info("► LLM node — invoking model (history: %d messages)", len(state["messages"]))
 
-        mcp_context = mcp_manager.get_all_skills_context()
+        mcp_context = None # mcp_manager.get_all_skills_context()
         system_content = SYSTEM_PROMPT.format(
             mcp_context=f"\n{mcp_context}" if mcp_context else ""
         )
         system_msg = SystemMessage(content=system_content)
-
+        # print the system prompt for debugging 
+        log.debug("System prompt:\n%s", system_content)
         messages = state["messages"]
         if not messages or not isinstance(messages[0], SystemMessage):
             messages = [system_msg] + list(messages)
         else:
             messages = [system_msg] + list(messages[1:])
-
+        # print the messages being sent to the LLM for debugging
+        log.debug("LLM input messages:\n%s", "\n".join(f"- {type(m).__name__}: {m.content}" for m in messages[1:]))
         response = await llm_with_tools.ainvoke(messages)
 
         tool_calls = getattr(response, "tool_calls", [])

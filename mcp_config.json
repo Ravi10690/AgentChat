@@ -1,13 +1,16 @@
 {
-  "mcpServers": {
-    "filesystem": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-filesystem",
-        "/Users/username/Desktop",
-        "/path/to/other/allowed/dir"
-      ]
-    }
+  "filesystem": {
+    "command": "npx",
+    "args": [
+      "-y",
+      "@modelcontextprotocol/server-filesystem",
+      "/home/ravi-ahuja/Projects/agent-chatbot"
+    ],
+    "env": {},
+    "transport": "stdio",
+    "connected_at": "2026-04-08T00:11:48.364192",
+    "tool_count": 14,
+    "tool_names": [
+    ]
   }
 }
