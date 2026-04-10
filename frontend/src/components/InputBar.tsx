@@ -41,7 +41,7 @@ export function InputBar({ convId }: Props) {
   const selectCommand = useCallback((name: string) => {
     setText('')
     if (textareaRef.current) textareaRef.current.style.height = 'auto'
-    dispatch(name as any)
+    dispatch(name)
   }, [dispatch])
 
   const submit = async () => {
@@ -107,9 +107,8 @@ export function InputBar({ convId }: Props) {
       <div className="relative">
         {showMenu && filteredCommands.length > 0 && (
           <SlashCommandMenu
-            query={menuQuery}
             selectedIndex={menuIndex}
-            commands={commands}
+            commands={filteredCommands}
             onSelect={selectCommand}
           />
         )}

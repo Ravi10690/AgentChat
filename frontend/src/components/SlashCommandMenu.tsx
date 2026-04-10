@@ -2,24 +2,22 @@
 import type { SlashCommand } from '../hooks/useSlashCommands'
 
 interface Props {
-  query: string
   selectedIndex: number
-  commands: SlashCommand[]
+  commands: SlashCommand[]  // pre-filtered by caller
   onSelect: (name: string) => void
 }
 
-export function SlashCommandMenu({ query, selectedIndex, commands, onSelect }: Props) {
-  const filtered = commands.filter(c => c.name.startsWith(query.toLowerCase()))
-  if (filtered.length === 0) return null
+export function SlashCommandMenu({ selectedIndex, commands, onSelect }: Props) {
+  if (commands.length === 0) return null
 
-  const clampedIndex = Math.min(selectedIndex, filtered.length - 1)
+  const clampedIndex = Math.min(selectedIndex, commands.length - 1)
 
   return (
     <div className="absolute bottom-full left-0 right-0 mb-1 bg-[#1e1e30] border border-white/20 rounded-xl overflow-hidden shadow-2xl z-50">
       <div className="px-3 py-1 text-white/30 text-[10px] tracking-widest border-b border-white/10 uppercase">
         Commands
       </div>
-      {filtered.map((cmd, i) => (
+      {commands.map((cmd, i) => (
         <button
           key={cmd.name}
           onMouseDown={(e) => { e.preventDefault(); onSelect(cmd.name) }}

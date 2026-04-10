@@ -19,8 +19,6 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'tools',       description: 'List all available tools' },
 ]
 
-type CommandName = typeof COMMANDS[number]['name']
-
 export function useSlashCommands(convId: string) {
   const appendMessage = useStore((s) => s.appendMessage)
   const removeConversation = useStore((s) => s.removeConversation)
@@ -34,7 +32,7 @@ export function useSlashCommands(convId: string) {
     })
   }, [convId, appendMessage])
 
-  const dispatch = useCallback(async (name: CommandName) => {
+  const dispatch = useCallback(async (name: string) => {
     try {
       switch (name) {
         case 'help':
