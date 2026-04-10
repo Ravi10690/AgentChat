@@ -19,10 +19,11 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'tools',       description: 'List all available tools' },
 ]
 
+type CommandName = typeof COMMANDS[number]['name']
+
 export function useSlashCommands(convId: string) {
   const appendMessage = useStore((s) => s.appendMessage)
   const removeConversation = useStore((s) => s.removeConversation)
-  const setActiveConvId = useStore((s) => s.setActiveConvId)
   const { sendMessage } = useChat()
 
   const sysMsg = useCallback((cmd: string, content: string) => {
@@ -33,7 +34,7 @@ export function useSlashCommands(convId: string) {
     })
   }, [convId, appendMessage])
 
-  const dispatch = useCallback(async (name: string) => {
+  const dispatch = useCallback(async (name: CommandName) => {
     try {
       switch (name) {
         case 'help':
@@ -69,7 +70,6 @@ export function useSlashCommands(convId: string) {
         case 'clear':
           await api.conversations.delete(convId)
           removeConversation(convId)
-          setActiveConvId(null)
           break
 
         case 'permissions': {
@@ -96,7 +96,7 @@ export function useSlashCommands(convId: string) {
         parts: [{ type: 'text', content: `/error\n\n**Error running \`/${name}\`:** ${err instanceof Error ? err.message : String(err)}` }],
       })
     }
-  }, [convId, sysMsg, appendMessage, removeConversation, setActiveConvId, sendMessage])
+  }, [convId, sysMsg, appendMessage, removeConversation, sendMessage])
 
   return { commands: COMMANDS, dispatch }
 }
