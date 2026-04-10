@@ -20,8 +20,8 @@ export function Message({ message }: Props) {
   if (message.role === 'system') {
     const raw = message.parts[0]?.type === 'text' ? message.parts[0].content : ''
     const newlineIdx = raw.indexOf('\n\n')
-    const header = newlineIdx > 0 ? raw.slice(0, newlineIdx) : null
-    const body = newlineIdx > 0 ? raw.slice(newlineIdx + 2) : raw
+    const header = newlineIdx !== -1 ? raw.slice(0, newlineIdx) : null
+    const body = newlineIdx !== -1 ? raw.slice(newlineIdx + 2) : raw
 
     return (
       <div className="flex justify-center mb-4 px-4">
