@@ -55,15 +55,16 @@ agent-chatbot/
 │       │   └── store.ts      # Zustand global state (conversations, settings, streaming)
 │       ├── hooks/
 │       │   ├── useChat.ts    # SSE streaming hook (send/resume)
-│       │   └── useSlashCommands.ts  # Slash command dispatch (help/tools/tokens/compact/clear/permissions/revoke)
+│       │   └── useSlashCommands.ts  # Slash command definitions + REST dispatch
 │       ├── utils/
 │       │   └── nanoid.ts     # Minimal random ID generator
 │       └── components/
 │           ├── Sidebar.tsx         # Date-grouped conv list + bottom nav (Connectors, Settings)
 │           ├── ChatArea.tsx        # Message list + scroll + tool approval
 │           ├── ChatHeader.tsx      # Title + token % + quick-access settings buttons
-│           ├── Message.tsx         # User/assistant bubbles with inline markdown
-│           ├── InputBar.tsx        # Textarea + send button
+│           ├── Message.tsx         # User/assistant/system message bubbles with inline markdown
+│           ├── InputBar.tsx        # Textarea + send button + slash command popup
+│           ├── SlashCommandMenu.tsx # Slash command popup (filtered list + keyboard nav)
 │           ├── ToolCallCard.tsx    # Inline tool-use step (running → done/error, expandable)
 │           ├── ToolApprovalCard.tsx # Approve / Approve+Remember / Deny
 │           ├── ConnectorsTab.tsx   # Connector catalog UI (OAuth + npm cards with status)
@@ -229,6 +230,8 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `agent/tools/web_search.py` | Web search tool | `WEB_TOOLS` list |
 | `agent/mcp/connector.py` | MCP server lifecycle | `MCPConnectorManager` |
 | `agent/mcp/skill_writer.py` | SKILL.md generation | `SkillWriter` |
+| `frontend/src/components/SlashCommandMenu.tsx` | Slash command popup (pre-filtered list, keyboard nav) | `SlashCommandMenu` |
+| `frontend/src/hooks/useSlashCommands.ts` | Slash command definitions + REST dispatch | `useSlashCommands`, `COMMANDS` |
 
 ---
 
@@ -330,7 +333,10 @@ in `mcp_config.json` automatically.
 | `server/connector_store.py` | ~90 |
 | `server/connectors_api.py` | ~130 |
 | `frontend/src/components/ConnectorsTab.tsx` | ~185 |
-| `frontend/src/hooks/useSlashCommands.ts` | 102 |
+| `frontend/src/components/InputBar.tsx` | ~170 |
+| `frontend/src/components/Message.tsx` | ~145 |
+| `frontend/src/components/SlashCommandMenu.tsx` | ~40 |
+| `frontend/src/hooks/useSlashCommands.ts` | ~100 |
 
 All files are under the **300-line limit**.
 
