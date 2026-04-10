@@ -7,13 +7,15 @@
 
 ## Overview
 
-A LangGraph-powered AI agent chatbot with a Chainlit web UI.  
+A LangGraph-powered AI agent chatbot with a custom Claude-like React UI.  
 The agent can read/write files, search the web, connect to MCP servers, and
 ask the user to approve every tool call before executing it.
 
-**Stack:** Python 3.13 · Chainlit · LangGraph · LangChain · uv
+**Stack:** Python 3.13 · FastAPI · React 18 · Vite · Tailwind CSS · LangGraph · LangChain · SQLite · uv
 
-**Entry point:** `chainlit run app.py`
+**Entry point (backend):** `uvicorn server.main:app --reload --port 8000`  
+**Entry point (frontend):** `cd frontend && npm run dev`  
+**Quick start:** `./run.sh`
 
 ---
 
@@ -22,23 +24,52 @@ ask the user to approve every tool call before executing it.
 ```
 agent-chatbot/
 │
-├── app.py                    # Thin Chainlit entry point — imports app/ to register handlers
-│
-├── app/                      # UI layer — Chainlit handlers, split by responsibility
+├── server/                   # FastAPI backend
 │   ├── __init__.py
-│   ├── config.py             # Constants: token limits, slash command definitions
-│   ├── data_layer.py         # InMemoryDataLayer — enables on_chat_resume
-│   ├── llm_factory.py        # create_llm() — builds the LLM from env vars
-│   ├── graph_manager.py      # get_graph() / get_llm() / invalidate_graph() singletons
-│   ├── session.py            # @cl.on_chat_start, @cl.on_chat_resume
-│   ├── message_handler.py    # @cl.on_message, handle_slash_command() router
-│   ├── agent_runner.py       # run_agent() — streams graph output to UI
-│   ├── tool_approval.py      # show_tool_approval(), @cl.action_callback handlers
-│   ├── context_manager.py    # /tokens, /compact, _auto_compact_if_needed()
-│   ├── mcp_ui.py             # /mcp, /mcp-add, /mcp-remove commands
-│   └── tools_ui.py           # /tools command
+│   ├── main.py               # FastAPI app, CORS, lifespan, static serving
+│   ├── database.py           # SQLite conversation metadata + connector_tokens (aiosqlite)
+│   ├── graph_manager.py      # LLM + LangGraph singletons
+│   ├── llm_factory.py        # create_llm() — builds LLM from env vars
+│   ├── models.py             # Pydantic request/response models
+│   ├── chat.py               # SSE streaming: /conversations/{id}/message + /resume
+│   ├── conversations.py      # Conversation CRUD + message history + token ops
+│   ├── mcp_api.py            # MCP add/remove/list endpoints
+│   ├── tools_api.py          # Tools listing endpoint
+│   ├── connector_catalog.py  # Static catalog of all available connectors (5 entries)
+│   ├── connector_store.py    # OAuth token CRUD + Google token refresh (aiosqlite)
+│   └── connectors_api.py     # Connectors list/auth/callback/disconnect endpoints
 │
-├── agent/                    # Core agent logic — no Chainlit dependency
+├── frontend/                 # React 18 + Vite + Tailwind CSS UI
+│   ├── package.json
+│   ├── vite.config.ts        # Proxies /api → localhost:8000
+│   ├── tailwind.config.js
+│   ├── index.html
+│   └── src/
+│       ├── main.tsx
+│       ├── App.tsx           # Root: Sidebar + ChatArea + SettingsModal + EmptyState
+│       ├── index.css         # Tailwind + Google Fonts (Outfit, JetBrains Mono)
+│       ├── api/
+│       │   ├── client.ts     # All API calls (fetch wrapper)
+│       │   └── types.ts      # TypeScript interfaces
+│       ├── store/
+│       │   └── store.ts      # Zustand global state (conversations, settings, streaming)
+│       ├── hooks/
+│       │   ├── useChat.ts    # SSE streaming hook (send/resume)
+│       │   └── useSlashCommands.ts  # Slash command dispatch (help/tools/tokens/compact/clear/permissions/revoke)
+│       ├── utils/
+│       │   └── nanoid.ts     # Minimal random ID generator
+│       └── components/
+│           ├── Sidebar.tsx         # Date-grouped conv list + bottom nav (Connectors, Settings)
+│           ├── ChatArea.tsx        # Message list + scroll + tool approval
+│           ├── ChatHeader.tsx      # Title + token % + quick-access settings buttons
+│           ├── Message.tsx         # User/assistant bubbles with inline markdown
+│           ├── InputBar.tsx        # Textarea + send button
+│           ├── ToolCallCard.tsx    # Inline tool-use step (running → done/error, expandable)
+│           ├── ToolApprovalCard.tsx # Approve / Approve+Remember / Deny
+│           ├── ConnectorsTab.tsx   # Connector catalog UI (OAuth + npm cards with status)
+│           └── SettingsModal.tsx   # Unified settings modal: General, Models, Connectors, MCP, Tools, Permissions
+│
+├── agent/                    # Core agent logic — no UI dependency
 │   ├── __init__.py
 │   ├── graph.py              # LangGraph graph definition + SYSTEM_PROMPT
 │   ├── state.py              # AgentState TypedDict
@@ -57,19 +88,15 @@ agent-chatbot/
 │   └── <name>/
 │       └── SKILL.md          # Tool docs injected into agent system prompt
 │
-├── public/
-│   └── commands.js           # Browser script — auto-submits slash commands on one Enter
-│
 ├── logs/
 │   └── agent.log             # Rotating log (5 MB × 3 files, always DEBUG level)
 │
 ├── mcp_config.json           # Persisted MCP server configs (auto-managed)
-├── chainlit.md               # Chainlit welcome/about page (edit to customise)
 ├── .env                      # Secrets — API keys (never commit)
 ├── .env.example              # Template for .env
-├── pyproject.toml            # Project metadata & dependencies
+├── pyproject.toml            # Project metadata & dependencies (uv)
 ├── uv.lock                   # Locked dependency tree
-└── run.sh                    # Quick-start script (installs uv, syncs deps, runs app)
+└── run.sh                    # Quick-start script (installs uv, syncs deps, runs both servers)
 ```
 
 ---
@@ -77,11 +104,18 @@ agent-chatbot/
 ## Layer Architecture
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                    CHAINLIT UI  (app/)                  │
-│  session · message_handler · agent_runner               │
-│  tool_approval · context_manager · mcp_ui · tools_ui   │
-└─────────────┬───────────────────────┬───────────────────┘
+┌─────────────────────────────────────────────────────────────────┐
+│                REACT FRONTEND  (frontend/src/)                  │
+│  Sidebar · ChatArea · ChatHeader · Message · ToolCallCard        │
+│  ToolApprovalCard · SettingsModal (tabs: General/MCP/Tools/Perms)│
+│                   Zustand store · useChat hook                  │
+└────────────────────────┬────────────────────────────────────────┘
+                         │  fetch / SSE
+┌────────────────────────▼────────────────────────────────────────┐
+│                FASTAPI BACKEND  (server/)                       │
+│  chat.py · conversations.py · mcp_api.py · tools_api.py        │
+│  database.py (SQLite metadata) · graph_manager.py              │
+└─────────────┬───────────────────────┬───────────────────────────┘
               │                       │
    ┌──────────▼──────────┐  ┌────────▼────────────────┐
    │  LangGraph Agent    │  │   MCP Manager           │
@@ -104,34 +138,30 @@ agent-chatbot/
 ## Data Flow — Chat Message
 
 ```
-User types message
+User types message in React InputBar
       │
       ▼
-on_message()                    app/message_handler.py
+useChat.sendMessage()                   frontend/hooks/useChat.ts
       │
-      ├─ slash command? ──────► handle_slash_command()
+      ├─ appendMessage (user)
+      ├─ POST /api/conversations/{id}/message
       │
-      └─ regular text ────────► run_agent()            app/agent_runner.py
-                                      │
-                                      ├─ _auto_compact_if_needed()
-                                      │
-                                      ├─ graph.astream_events()
-                                      │        │
-                                      │   on_chat_model_stream ──► stream tokens to UI
-                                      │   on_tool_start        ──► cl.Step (tool UI)
-                                      │   on_tool_end          ──► update cl.Step
-                                      │   on_graph_interrupt   ──► _handle_interrupts()
-                                      │
-                                      └─ check graph state for silent interrupts
-                                               │
-                                               ▼
-                                       show_tool_approval()     app/tool_approval.py
-                                               │
-                                        User clicks button
-                                               │
-                                       _resume_after_decision()
-                                               │
-                                       run_agent(resume_command=...)
+      └─ SSE stream drain
+               │
+          event: token       ──► append text to streaming assistant message
+          event: tool_start  ──► add running ToolCallCard
+          event: tool_end    ──► update ToolCallCard to done/error
+          event: tool_approval ─► show ToolApprovalCard (pauses stream)
+          event: done        ──► mark message complete
+               │
+               ▼
+         User clicks Approve/Deny
+               │
+         useChat.resumeAfterApproval()
+               │
+         POST /api/conversations/{id}/resume
+               │
+         SSE stream continues
 ```
 
 ---
@@ -179,17 +209,18 @@ Replace with `SqliteSaver` for persistence across restarts.
 
 | Module | Single Responsibility | Key Exports |
 |---|---|---|
-| `app/config.py` | App-wide constants from env | `CONTEXT_TOKEN_LIMIT`, `SLASH_COMMANDS` |
-| `app/data_layer.py` | Chainlit thread persistence | `InMemoryDataLayer` |
-| `app/llm_factory.py` | LLM construction | `create_llm()` |
-| `app/graph_manager.py` | LLM + graph singletons | `get_graph()`, `get_llm()`, `invalidate_graph()` |
-| `app/session.py` | Chat session lifecycle | `on_chat_start`, `on_chat_resume` |
-| `app/message_handler.py` | Route incoming messages | `on_message`, `handle_slash_command` |
-| `app/agent_runner.py` | Stream graph → UI | `run_agent()` |
-| `app/tool_approval.py` | Tool approval UI + callbacks | `show_tool_approval()`, action callbacks |
-| `app/context_manager.py` | Token counting + compaction | `handle_tokens()`, `handle_compact()`, `_auto_compact_if_needed()` |
-| `app/mcp_ui.py` | MCP connector commands | `show_mcp_panel()`, `handle_mcp_add()`, `handle_mcp_remove()` |
-| `app/tools_ui.py` | Tools listing | `show_tools_list()` |
+| `server/main.py` | FastAPI app entry point | `app` |
+| `server/database.py` | SQLite conversation metadata | `init_db()`, `get_db()` |
+| `server/llm_factory.py` | LLM construction from env vars | `create_llm()` |
+| `server/graph_manager.py` | LLM + graph singletons | `get_graph()`, `get_llm()`, `invalidate_graph()` |
+| `server/models.py` | Pydantic request/response models | various models |
+| `server/chat.py` | SSE streaming endpoints | `/message`, `/resume` |
+| `server/conversations.py` | Conversation CRUD + tokens | CRUD endpoints |
+| `server/mcp_api.py` | MCP server management | add/remove/list |
+| `server/tools_api.py` | Tools listing | `GET /api/tools` |
+| `server/connector_catalog.py` | Static connector definitions | `CATALOG`, `CATALOG_BY_NAME` |
+| `server/connector_store.py` | OAuth token CRUD + refresh | `save_tokens()`, `get_tokens()`, `refresh_if_needed()` |
+| `server/connectors_api.py` | Connector list/auth/callback/disconnect | `/connectors/*` endpoints |
 | `agent/graph.py` | LangGraph graph definition | `build_graph()`, `mcp_manager`, `SYSTEM_PROMPT` |
 | `agent/state.py` | Graph state schema | `AgentState` |
 | `agent/tokens.py` | Token counting + compaction | `count_tokens()`, `compact_messages()`, `token_stats()` |
@@ -201,20 +232,6 @@ Replace with `SqliteSaver` for persistence across restarts.
 
 ---
 
-## Circular Dependency Resolution
-
-`agent_runner` → `tool_approval` → `agent_runner` (would be circular).
-
-**Fix:** `tool_approval._resume_after_decision()` lazy-imports `run_agent`:
-```python
-async def _resume_after_decision(payload):
-    from .agent_runner import run_agent  # lazy — breaks the cycle
-    ...
-```
-Same pattern applies: `agent_runner._handle_interrupts()` lazy-imports `show_tool_approval`.
-
----
-
 ## Environment Variables
 
 | Variable | Default | Purpose |
@@ -222,35 +239,51 @@ Same pattern applies: `agent_runner._handle_interrupts()` lazy-imports `show_too
 | `OPENAI_API_KEY` | — | OpenAI provider |
 | `OPENAI_MODEL` | `gpt-4o` | OpenAI model name |
 | `OLLAMA_API_KEY` | — | Ollama cloud provider |
-| `ANTHROPIC_API_KEY` | — | Anthropic provider (future) |
+| `ANTHROPIC_API_KEY` | — | Anthropic provider |
 | `TAVILY_API_KEY` | — | Tavily web search fallback |
 | `CONTEXT_TOKEN_LIMIT` | `128000` | Max tokens before auto-compact |
 | `AUTO_COMPACT_THRESHOLD` | `80` | % usage that triggers auto-compact |
 | `LOG_LEVEL` | `INFO` | Console log level |
+| `GMAIL_CLIENT_ID` | — | Google OAuth client ID for Gmail connector |
+| `GMAIL_CLIENT_SECRET` | — | Google OAuth client secret for Gmail connector |
+| `GOOGLE_CALENDAR_CLIENT_ID` | — | Google OAuth client ID for Calendar connector |
+| `GOOGLE_CALENDAR_CLIENT_SECRET` | — | Google OAuth client secret for Calendar connector |
 
 ---
 
-## Slash Commands
+## REST API Endpoints (FastAPI)
 
-| Command | Handler | Module |
+| Method | Path | Purpose |
 |---|---|---|
-| `/help` | `_show_help()` | `message_handler.py` |
-| `/tools` | `show_tools_list()` | `tools_ui.py` |
-| `/tokens` | `handle_tokens()` | `context_manager.py` |
-| `/compact` | `handle_compact()` | `context_manager.py` |
-| `/mcp` | `show_mcp_panel()` | `mcp_ui.py` |
-| `/mcp-add` | `handle_mcp_add()` | `mcp_ui.py` |
-| `/mcp-remove` | `handle_mcp_remove()` | `mcp_ui.py` |
-| `/permissions` | `_handle_permissions()` | `message_handler.py` |
-| `/revoke` | `_handle_revoke()` | `message_handler.py` |
-| `/clear` | `_handle_clear()` | `message_handler.py` |
+| `GET` | `/api/conversations` | List all conversations |
+| `POST` | `/api/conversations` | Create new conversation |
+| `PATCH` | `/api/conversations/{id}/title` | Rename |
+| `DELETE` | `/api/conversations/{id}` | Delete |
+| `GET` | `/api/conversations/{id}/messages` | Full message history from LangGraph state |
+| `GET` | `/api/conversations/{id}/tokens` | Token usage stats |
+| `POST` | `/api/conversations/{id}/compact` | Manually compact context |
+| `GET` | `/api/conversations/{id}/permissions` | Session tool permissions |
+| `DELETE` | `/api/conversations/{id}/permissions/{tool}` | Revoke a permission |
+| `POST` | `/api/conversations/{id}/message` | Send message → SSE stream |
+| `POST` | `/api/conversations/{id}/resume` | Resume after tool approval → SSE stream |
+| `GET` | `/api/mcp/servers` | List MCP servers |
+| `POST` | `/api/mcp/servers` | Add MCP server |
+| `DELETE` | `/api/mcp/servers/{name}` | Remove MCP server |
+| `GET` | `/api/tools` | List all available tools |
+| `GET` | `/api/connectors` | List connector catalog + live status |
+| `GET` | `/api/connectors/{name}/auth` | Get OAuth URL to open in browser |
+| `GET` | `/api/connectors/{name}/callback` | OAuth callback (called by Google) |
+| `DELETE` | `/api/connectors/{name}` | Disconnect connector + remove tokens |
 
 ---
 
 ## MCP Connector Lifecycle
 
 ```
-/mcp-add github npx @modelcontextprotocol/server-github
+Settings → MCP Connectors → Add Connector form
+         │
+         ▼
+POST /api/mcp/servers
          │
          ▼
 MCPConnectorManager.connect_server()     agent/mcp/connector.py
@@ -261,7 +294,7 @@ MCPConnectorManager.connect_server()     agent/mcp/connector.py
          └─ SkillWriter.generate_skill() → skills/github/SKILL.md
                   │
                   ▼
-         invalidate_graph()               app/graph_manager.py
+         invalidate_graph()               server/graph_manager.py
                   │
                   ▼
          next message → get_graph() rebuilds with new tools
@@ -276,18 +309,15 @@ in `mcp_config.json` automatically.
 
 | File | Lines |
 |---|---|
-| `app.py` | 27 |
-| `app/config.py` | 34 |
-| `app/data_layer.py` | 91 |
-| `app/llm_factory.py` | 46 |
-| `app/graph_manager.py` | 54 |
-| `app/session.py` | 95 |
-| `app/message_handler.py` | 145 |
-| `app/agent_runner.py` | 206 |
-| `app/tool_approval.py` | 128 |
-| `app/context_manager.py` | 211 |
-| `app/mcp_ui.py` | 127 |
-| `app/tools_ui.py` | 31 |
+| `server/main.py` | ~80 |
+| `server/database.py` | ~60 |
+| `server/llm_factory.py` | 46 |
+| `server/graph_manager.py` | 42 |
+| `server/models.py` | ~40 |
+| `server/chat.py` | ~120 |
+| `server/conversations.py` | ~150 |
+| `server/mcp_api.py` | ~60 |
+| `server/tools_api.py` | ~30 |
 | `agent/graph.py` | 240 |
 | `agent/state.py` | 21 |
 | `agent/tokens.py` | 203 |
@@ -296,6 +326,11 @@ in `mcp_config.json` automatically.
 | `agent/tools/web_search.py` | 68 |
 | `agent/mcp/connector.py` | 209 |
 | `agent/mcp/skill_writer.py` | 149 |
+| `server/connector_catalog.py` | ~75 |
+| `server/connector_store.py` | ~90 |
+| `server/connectors_api.py` | ~130 |
+| `frontend/src/components/ConnectorsTab.tsx` | ~185 |
+| `frontend/src/hooks/useSlashCommands.ts` | 102 |
 
 All files are under the **300-line limit**.
 
@@ -306,14 +341,11 @@ All files are under the **300-line limit**.
 Update `ARCHITECTURE.md` whenever you:
 - Add, rename, or delete a file or module
 - Move a function between modules
-- Add a new slash command
 - Add a new tool or MCP server
 - Change the graph topology
 - Add or remove an environment variable
-- Change the 300-line limit rule
 
 Sections to update depend on what changed:
 - New file → Directory Structure + Module Responsibilities + File Size Reference
-- New command → Slash Commands table
 - New env var → Environment Variables table
 - Graph change → LangGraph Agent Graph diagram + Data Flow
