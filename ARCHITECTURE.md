@@ -85,6 +85,12 @@ agent-chatbot/
 │       ├── connector.py      # MCPConnectorManager — load/connect/disconnect servers
 │       └── skill_writer.py   # Auto-generates skills/<name>/SKILL.md per connector
 │
+├── mcp_servers/              # Custom Python MCP servers
+│   └── gmail/
+│       ├── __main__.py       # Entry point: uv run python -m mcp_servers.gmail
+│       ├── server.py         # FastMCP server: list_emails, get_email, search_emails, send_email, list_labels
+│       └── auth.py           # Token read/refresh from chatbot.db connector_tokens table
+│
 ├── skills/                   # Auto-generated — one subfolder per MCP connector
 │   └── <name>/
 │       └── SKILL.md          # Tool docs injected into agent system prompt
@@ -337,6 +343,8 @@ in `mcp_config.json` automatically.
 | `frontend/src/components/Message.tsx` | ~145 |
 | `frontend/src/components/SlashCommandMenu.tsx` | ~40 |
 | `frontend/src/hooks/useSlashCommands.ts` | ~100 |
+| `mcp_servers/gmail/server.py` | ~170 |
+| `mcp_servers/gmail/auth.py` | ~65 |
 
 All files are under the **300-line limit**.
 
