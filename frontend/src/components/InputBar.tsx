@@ -40,6 +40,7 @@ export function InputBar({ convId }: Props) {
 
   const selectCommand = useCallback((name: string) => {
     setText('')
+    setMenuIndex(0)
     if (textareaRef.current) textareaRef.current.style.height = 'auto'
     dispatch(name)
   }, [dispatch])
@@ -81,6 +82,7 @@ export function InputBar({ convId }: Props) {
       }
       if (e.key === 'Escape') {
         setText('')
+        setMenuIndex(0)
         return
       }
     }
