@@ -1,2 +1,0 @@
-1. It should write the overview of whole codebase in a md file then, then it should update that md automatcilly whenever there is a change in codebase. This md file should be easily accessible to user and should be updated in real time. whenever you need to understadn the project use that file to understand.
-2. 
