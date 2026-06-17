@@ -59,3 +59,60 @@ async def test_exchange_code_posts_grant(monkeypatch):
     assert captured["data"]["code"] == "thecode"
     assert captured["data"]["code_verifier"] == "verifier123"
     assert captured["data"]["client_id"] == "cid"
+    assert captured["data"]["client_secret"] == "sec"
+
+
+@pytest.mark.asyncio
+async def test_refresh_access_token_posts_grant(monkeypatch):
+    from server.connectors import oauth
+    captured = {}
+
+    class FakeResp:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"access_token": "new_at", "expires_in": 3600}
+
+    class FakeClient:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def post(self, url, data=None):
+            captured["url"] = url
+            captured["data"] = data
+            return FakeResp()
+
+    monkeypatch.setattr(oauth.httpx, "AsyncClient", lambda *a, **k: FakeClient())
+    result = await oauth.refresh_access_token(
+        "https://prov/token", "cid", "sec", "refresh123",
+    )
+    assert result["access_token"] == "new_at"
+    assert captured["url"] == "https://prov/token"
+    assert captured["data"]["grant_type"] == "refresh_token"
+    assert captured["data"]["refresh_token"] == "refresh123"
+    assert captured["data"]["client_id"] == "cid"
+    assert captured["data"]["client_secret"] == "sec"
+
+
+@pytest.mark.asyncio
+async def test_refresh_access_token_omits_empty_client_secret(monkeypatch):
+    from server.connectors import oauth
+    captured = {}
+
+    class FakeResp:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"access_token": "new_at", "expires_in": 3600}
+
+    class FakeClient:
+        async def __aenter__(self): return self
+        async def __aexit__(self, *a): pass
+        async def post(self, url, data=None):
+            captured["url"] = url
+            captured["data"] = data
+            return FakeResp()
+
+    monkeypatch.setattr(oauth.httpx, "AsyncClient", lambda *a, **k: FakeClient())
+    result = await oauth.refresh_access_token(
+        "https://prov/token", "cid", "", "refresh123",
+    )
+    assert result["access_token"] == "new_at"
+    assert "client_secret" not in captured["data"]
