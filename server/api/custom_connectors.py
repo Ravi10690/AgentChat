@@ -19,8 +19,8 @@ from agent.core.graph import mcp_manager
 from agent.logger import get_logger
 from ..connectors import oauth as oauth_helper
 from ..connectors.catalog import CATALOG_BY_NAME
-from ..connectors.custom_store import save_custom_connector, get_custom_connector
-from ..connectors.store import save_tokens
+from ..connectors.custom_store import save_custom_connector, get_custom_connector, list_custom_connectors
+from ..connectors.store import save_tokens, refresh_if_needed
 from ..core.graph_manager import invalidate_graph
 from ..core.models import AddCustomConnectorRequest
 
@@ -43,6 +43,49 @@ def custom_mcp_config(defn: dict, access_token: str) -> dict:
         "transport": defn.get("transport", "http"),
         "headers": {"Authorization": f"Bearer {access_token}"},
     }
+
+
+def custom_persist_config(defn: dict) -> dict:
+    """Config saved to disk for a custom connector — no token, just a marker."""
+    return {
+        "url": defn["mcp_url"],
+        "transport": defn.get("transport", "http"),
+        "oauth": "custom",
+    }
+
+
+async def connect_custom_connector(name: str) -> bool:
+    """Refresh the token and (re)connect a custom connector's MCP server.
+
+    Returns True if connected, False if there are no stored tokens to use.
+    The live bearer token is passed only in-memory; only a token-free marker
+    config is persisted to mcp_config.json.
+    """
+    defn = await get_custom_connector(name)
+    if not defn:
+        return False
+    token = await refresh_if_needed(
+        name, defn["client_id"], defn["client_secret"], token_url=defn["token_url"]
+    )
+    if not token:
+        return False
+    await mcp_manager.connect_server(
+        name,
+        custom_mcp_config(defn, token),
+        persist_config=custom_persist_config(defn),
+    )
+    invalidate_graph()
+    log.info("Custom connector %s connected (token refreshed)", name)
+    return True
+
+
+async def reconnect_custom_connectors() -> None:
+    """On startup, reconnect all custom connectors with freshly-refreshed tokens."""
+    for cdef in await list_custom_connectors():
+        try:
+            await connect_custom_connector(cdef["name"])
+        except Exception as exc:
+            log.warning("Custom connector %s reconnect failed: %s", cdef["name"], exc)
 
 
 def make_pkce_auth_url(defn: dict) -> str:
@@ -130,9 +173,7 @@ async def custom_oauth_callback(defn: dict, code: str | None):
         defn["scopes"],
     )
     try:
-        await mcp_manager.connect_server(name, custom_mcp_config(defn, data["access_token"]))
-        invalidate_graph()
-        log.info("Custom connector %s connected via OAuth", name)
+        await connect_custom_connector(name)
     except Exception as exc:
         log.warning("MCP server failed for custom %s: %s", name, exc)
 

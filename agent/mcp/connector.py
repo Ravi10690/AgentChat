@@ -47,6 +47,8 @@ class MCPConnectorManager:
 
         servers_to_load = dict(self.connected_servers)
         for name, cfg in servers_to_load.items():
+            if cfg.get("oauth") == "custom":
+                continue  # server reconnects these with a freshly-refreshed token
             if cfg.get("url"):
                 config = {
                     "url": cfg["url"],
@@ -89,7 +91,7 @@ class MCPConnectorManager:
         """Return all saved MCP server configurations."""
         return self.connected_servers.copy()
 
-    async def connect_server(self, name: str, config: dict) -> dict:
+    async def connect_server(self, name: str, config: dict, persist_config: dict | None = None) -> dict:
         """
         Connect to an MCP server and load its tools.
 
@@ -111,9 +113,10 @@ class MCPConnectorManager:
             print(f"⚠️  langchain-mcp-adapters not installed. MCP tools for '{name}' won't be active.")
             print("     Install with: pip install langchain-mcp-adapters")
 
-        # Save the config
+        # Save the config — persist sanitized config if provided (e.g. token-free for custom OAuth)
+        stored = dict(persist_config if persist_config is not None else config)
         self.connected_servers[name] = {
-            **config,
+            **stored,
             "connected_at": datetime.now().isoformat(),
             "tool_count": len(loaded_tools),
             "tool_names": [t.name for t in loaded_tools],

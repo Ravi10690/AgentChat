@@ -134,7 +134,7 @@ def test_custom_oauth_callback_connects(client, monkeypatch):
     connect_calls = {}
 
     class FakeMCPManager2:
-        async def connect_server(self, name, config):
+        async def connect_server(self, name, config, persist_config=None):
             connect_calls[name] = config
             return {"name": name, "tools_loaded": 0, "tool_names": []}
 

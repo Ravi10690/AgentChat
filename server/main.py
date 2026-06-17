@@ -42,6 +42,8 @@ async def lifespan(app: FastAPI):
     async with AsyncSqliteSaver.from_conn_string(DB_PATH) as checkpointer:
         set_checkpointer(checkpointer)
         await mcp_manager.load_saved_servers()
+        from .api.custom_connectors import reconnect_custom_connectors
+        await reconnect_custom_connectors()
         get_graph()  # warm up
         log.info("Server ready")
         yield
