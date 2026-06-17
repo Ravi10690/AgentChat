@@ -11,7 +11,6 @@ Covers:
 
 import asyncio
 import pytest
-import pytest_asyncio
 import server.core.database as db_module
 from server.core.database import init_db
 

@@ -135,7 +135,7 @@ def test_custom_oauth_callback_connects(client, monkeypatch):
 
     class FakeMCPManager2:
         async def connect_server(self, name, config, persist_config=None):
-            connect_calls[name] = config
+            connect_calls[name] = {"config": config, "persist_config": persist_config}
             return {"name": name, "tools_loaded": 0, "tool_names": []}
 
     monkeypatch.setattr(cc_mod, "mcp_manager", FakeMCPManager2())
@@ -154,11 +154,18 @@ def test_custom_oauth_callback_connects(client, monkeypatch):
 
     # 4a. Verify connect_server was called with correct name and config.
     assert "my-server" in connect_calls
-    cfg = connect_calls["my-server"]
+    call_data = connect_calls["my-server"]
+    cfg = call_data["config"]
     assert cfg["url"] == "https://srv.example/mcp"
     assert cfg["headers"]["Authorization"] == "Bearer at"
 
-    # 4b. Verify tokens were persisted via direct DB query.
+    # 4b. Verify persist_config is sanitized (no token, oauth marker present).
+    persist_cfg = call_data["persist_config"]
+    assert persist_cfg is not None
+    assert persist_cfg["oauth"] == "custom"
+    assert "headers" not in persist_cfg
+
+    # 4c. Verify tokens were persisted via direct DB query.
     import aiosqlite
 
     async def _check_tokens():
