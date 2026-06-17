@@ -290,8 +290,8 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `server/api/tools.py` | Tools listing | `GET /api/tools` |
 | `server/connectors/catalog.py` | Static connector definitions (oauth/npm/remote) | `CATALOG`, `CATALOG_BY_NAME` |
 | `server/connectors/oauth.py` | Generic OAuth2 + PKCE helpers | `make_pkce()`, `build_auth_url()`, `exchange_code()`, `refresh_access_token()` |
-| `server/connectors/discovery.py` | OAuth metadata discovery + RFC 7591 Dynamic Client Registration | `discover_oauth()`, `register_client()` |
-| `server/connectors/custom_store.py` | CRUD for custom_connectors table | `create_custom()`, `get_custom()`, `list_custom()`, `delete_custom()` |
+| `server/connectors/discovery.py` | OAuth metadata discovery + RFC 7591 Dynamic Client Registration | `discover_oauth()` |
+| `server/connectors/custom_store.py` | CRUD for custom_connectors table | `save_custom_connector()`, `get_custom_connector()`, `list_custom_connectors()`, `delete_custom_connector()` |
 | `server/connectors/store.py` | OAuth token CRUD + endpoint-driven refresh | `save_tokens()`, `get_tokens()`, `refresh_if_needed()` |
 | `server/api/connectors.py` | Connector list/auth/callback/disconnect (catalog + custom) | `/connectors/*` endpoints (generalized) |
 | `server/api/custom_connectors.py` | Helper: custom connector logic (not a router) | `slugify()`, `make_pkce_auth_url()`, `create_custom_connector()`, `custom_oauth_callback()` |
