@@ -39,6 +39,19 @@ class RemoteConnectRequest(BaseModel):
     token: str = ""
 
 
+class AddCustomConnectorRequest(BaseModel):
+    label: str
+    mcp_url: str
+    description: str = ""
+    transport: str = "http"
+    # Manual OAuth fields — used only when auto-discovery fails / is skipped:
+    auth_url: str = ""
+    token_url: str = ""
+    client_id: str = ""
+    client_secret: str = ""
+    scopes: str = ""
+
+
 class CatalogModel(BaseModel):
     id: str        # raw model name (may contain slashes/colons)
     label: str

@@ -1,21 +1,28 @@
-"""Connectors catalog + OAuth flow endpoints."""
+"""Connectors catalog + OAuth flow endpoints (catalog + custom)."""
 
 import os
 from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, HTTPException
-from ..core.models import RemoteConnectRequest
 from fastapi.responses import HTMLResponse
 
 from agent.core.graph import mcp_manager
 from agent.logger import get_logger
+from ..core.models import RemoteConnectRequest, AddCustomConnectorRequest
 from ..connectors.catalog import CATALOG, CATALOG_BY_NAME
 from ..connectors.store import (
     save_tokens, delete_tokens,
     list_connected, refresh_if_needed, list_needs_reauth,
 )
+from ..connectors.custom_store import (
+    get_custom_connector, list_custom_connectors, delete_custom_connector,
+)
+from ..connectors.discovery import discover_oauth
 from ..core.graph_manager import invalidate_graph
+from .custom_connectors import (
+    create_custom_connector, make_pkce_auth_url, custom_oauth_callback,
+)
 
 log = get_logger("server.connectors_api")
 router = APIRouter()
@@ -50,33 +57,61 @@ def _tool_count(defn: dict, mcp_servers: list) -> int:
 
 @router.get("/connectors")
 async def list_connectors():
-    """Return catalog of all connectors merged with live connection status."""
+    """Return catalog + custom connectors merged with live connection status."""
     connected_oauth = set(await list_connected())
     reauth_names = set(await list_needs_reauth())
     mcp_servers = mcp_manager.list_servers()
     mcp_names = {s["name"] for s in mcp_servers}
 
-    return [
+    result = [
         {
-            "name": defn["name"],
-            "label": defn["label"],
-            "description": defn["description"],
-            "type": defn["type"],
+            "name": defn["name"], "label": defn["label"],
+            "description": defn["description"], "type": defn["type"],
             "status": _connector_status(defn, connected_oauth, mcp_names, reauth_names),
             "tool_count": _tool_count(defn, mcp_servers),
             "missing_env_keys": _missing_env_keys(defn),
-            "mcp_package": defn["mcp_package"],
-            "default_args": defn["default_args"],
-            "env_keys": defn["env_keys"],
-            "url": defn.get("url", ""),
+            "mcp_package": defn["mcp_package"], "default_args": defn["default_args"],
+            "env_keys": defn["env_keys"], "url": defn.get("url", ""),
+            "is_custom": False,
         }
         for defn in CATALOG
     ]
+    for cdef in await list_custom_connectors():
+        is_conn = cdef["name"] in connected_oauth
+        status = ("needs_reauth" if cdef["name"] in reauth_names
+                  else "connected" if is_conn else "not_connected")
+        result.append({
+            "name": cdef["name"], "label": cdef["label"],
+            "description": cdef["description"], "type": "custom",
+            "status": status, "tool_count": _tool_count(cdef, mcp_servers),
+            "missing_env_keys": [], "mcp_package": "", "default_args": [],
+            "env_keys": [], "url": cdef["mcp_url"], "is_custom": True,
+        })
+    return result
+
+
+@router.post("/connectors/custom")
+async def add_custom_connector(req: AddCustomConnectorRequest):
+    """Create a custom OAuth MCP connector via auto-discovery or manual fields."""
+    return await create_custom_connector(req, discover_oauth)
+
+
+@router.get("/connectors/custom/{name}/auth")
+async def get_custom_auth_url(name: str):
+    """Build the PKCE authorization URL for a custom connector."""
+    defn = await get_custom_connector(name)
+    if not defn:
+        raise HTTPException(status_code=404, detail=f"Unknown custom connector '{name}'")
+    return {"auth_url": make_pkce_auth_url(defn)}
 
 
 @router.get("/connectors/{name}/auth")
 async def get_auth_url(name: str):
     """Return the OAuth URL for the user to open in a browser tab."""
+    custom = await get_custom_connector(name)
+    if custom:
+        return {"auth_url": make_pkce_auth_url(custom)}
+
     defn = CATALOG_BY_NAME.get(name)
     if not defn:
         raise HTTPException(status_code=404, detail=f"Unknown connector '{name}'")
@@ -85,14 +120,10 @@ async def get_auth_url(name: str):
 
     missing = _missing_env_keys(defn)
     if missing:
-        raise HTTPException(
-            status_code=400,
-            detail=f"Missing env vars: {', '.join(missing)}",
-        )
+        raise HTTPException(status_code=400, detail=f"Missing env vars: {', '.join(missing)}")
 
-    client_id = os.getenv(defn["env_keys"][0])
     params = {
-        "client_id": client_id,
+        "client_id": os.getenv(defn["env_keys"][0]),
         "redirect_uri": f"{_REDIRECT_BASE}/{name}/callback",
         "scope": " ".join(defn["scopes"]),
         "response_type": "code",
@@ -104,7 +135,7 @@ async def get_auth_url(name: str):
 
 @router.get("/connectors/{name}/callback")
 async def oauth_callback(name: str, code: str | None = None, error: str | None = None):
-    """Google redirects here after user grants permission."""
+    """OAuth provider redirects here after the user grants permission."""
     if error:
         log.warning("OAuth error for %s: %s", name, error)
         return HTMLResponse(
@@ -112,6 +143,10 @@ async def oauth_callback(name: str, code: str | None = None, error: str | None =
             "<script>window.close()</script>",
             status_code=400,
         )
+
+    custom = await get_custom_connector(name)
+    if custom:
+        return await custom_oauth_callback(custom, code)
 
     defn = CATALOG_BY_NAME.get(name)
     if not defn or defn["type"] != "oauth":
@@ -141,11 +176,8 @@ async def oauth_callback(name: str, code: str | None = None, error: str | None =
         data = resp.json()
 
     await save_tokens(
-        name,
-        defn["provider"],
-        data["access_token"],
-        data.get("refresh_token", ""),
-        data.get("expires_in", 3600),
+        name, defn["provider"], data["access_token"],
+        data.get("refresh_token", ""), data.get("expires_in", 3600),
         " ".join(defn["scopes"]),
     )
 
@@ -211,11 +243,13 @@ async def connect_remote_connector(name: str, req: RemoteConnectRequest):
 async def disconnect_connector(name: str):
     """Disconnect a connector — removes tokens (OAuth) and unregisters from MCP."""
     defn = CATALOG_BY_NAME.get(name)
-    if not defn:
+    custom = await get_custom_connector(name)
+    if not defn and not custom:
         raise HTTPException(status_code=404, detail=f"Unknown connector '{name}'")
 
     await delete_tokens(name)
+    if custom:
+        await delete_custom_connector(name)
     mcp_manager.disconnect_server(name)
     invalidate_graph()
-
     return {"ok": True}
