@@ -8,6 +8,7 @@ import httpx
 
 from agent.logger import get_logger
 from ..core.database import DB_PATH
+from . import oauth
 
 log = get_logger("server.connector_store")
 
@@ -93,9 +94,10 @@ async def refresh_if_needed(
     name: str,
     client_id: str,
     client_secret: str,
+    token_url: str = "https://oauth2.googleapis.com/token",
 ) -> Optional[str]:
     """
-    Return a valid access_token for *name*, refreshing via Google if it
+    Return a valid access_token for *name*, refreshing via *token_url* if it
     expires within the next 5 minutes. Returns None if no tokens are stored.
     """
     tokens = await get_tokens(name)
@@ -107,20 +109,10 @@ async def refresh_if_needed(
 
     log.info("Refreshing access token for connector %s", name)
     try:
-        async with httpx.AsyncClient() as client:
-            resp = await client.post(
-                "https://oauth2.googleapis.com/token",
-                data={
-                    "client_id": client_id,
-                    "client_secret": client_secret,
-                    "refresh_token": tokens["refresh_token"],
-                    "grant_type": "refresh_token",
-                },
-            )
-            resp.raise_for_status()
-            data = resp.json()
+        data = await oauth.refresh_access_token(
+            token_url, client_id, client_secret, tokens["refresh_token"]
+        )
     except httpx.HTTPStatusError as exc:
-        # invalid_grant etc. → the refresh token is dead; flag for reconnect
         await mark_needs_reauth(name, True)
         log.warning(
             "Token refresh failed for %s (HTTP %s) — flagged needs_reauth",
@@ -132,11 +124,8 @@ async def refresh_if_needed(
         ) from exc
 
     await save_tokens(
-        name,
-        tokens["provider"],
-        data["access_token"],
-        tokens["refresh_token"],  # Google only rotates refresh token optionally
-        data.get("expires_in", 3600),
+        name, tokens["provider"], data["access_token"],
+        tokens["refresh_token"], data.get("expires_in", 3600),
         tokens.get("scopes") or "",
     )
     return data["access_token"]

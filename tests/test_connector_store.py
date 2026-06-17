@@ -67,3 +67,23 @@ async def test_list_connected(tmp_db):
     await save_tokens("google-calendar", "google", "c", "d", 3600, "")
     names = await list_connected()
     assert set(names) == {"gmail", "google-calendar"}
+
+
+@pytest.mark.asyncio
+async def test_refresh_uses_supplied_token_url(tmp_db, monkeypatch):
+    from server.connectors import store
+    from server.connectors.store import save_tokens, refresh_if_needed
+    # Token already expired so a refresh is forced.
+    await save_tokens("linear", "custom", "old", "refresh-tok", -10, "")
+
+    captured = {}
+    async def fake_refresh(token_url, client_id, client_secret, refresh_token):
+        captured["token_url"] = token_url
+        return {"access_token": "new", "expires_in": 3600}
+    monkeypatch.setattr(store.oauth, "refresh_access_token", fake_refresh)
+
+    token = await refresh_if_needed(
+        "linear", "cid", "sec", token_url="https://api.linear.app/oauth/token"
+    )
+    assert token == "new"
+    assert captured["token_url"] == "https://api.linear.app/oauth/token"
