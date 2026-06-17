@@ -91,3 +91,85 @@ def test_delete_custom_connector(client):
     assert client.delete("/api/connectors/my-server").status_code == 200
     listed = [c["name"] for c in client.get("/api/connectors").json()]
     assert "my-server" not in listed
+
+
+def test_custom_dedicated_auth_url_has_pkce(client):
+    """GET /api/connectors/custom/{name}/auth returns a PKCE URL with S256 and client_id."""
+    client.post("/api/connectors/custom", json={
+        "label": "My Server", "mcp_url": "https://srv.example/mcp",
+        "auth_url": "https://srv.example/authorize",
+        "token_url": "https://srv.example/token",
+        "client_id": "cid", "scopes": "read",
+    })
+    resp = client.get("/api/connectors/custom/my-server/auth")
+    assert resp.status_code == 200
+    auth_url = resp.json()["auth_url"]
+    assert "code_challenge_method=S256" in auth_url
+    assert "client_id=cid" in auth_url
+
+    # nonexistent connector must return 404
+    assert client.get("/api/connectors/custom/nonexistent/auth").status_code == 404
+
+
+def test_custom_oauth_callback_connects(client, monkeypatch):
+    """OAuth callback exchanges code, saves tokens, and calls mcp_manager.connect_server."""
+    # 1. Create the custom connector through the API.
+    client.post("/api/connectors/custom", json={
+        "label": "My Server", "mcp_url": "https://srv.example/mcp",
+        "auth_url": "https://srv.example/authorize",
+        "token_url": "https://srv.example/token",
+        "client_id": "cid", "scopes": "read",
+    })
+
+    import server.api.custom_connectors as cc_mod
+    import server.connectors.store as store_mod
+
+    # 2a. Patch exchange_code to avoid real HTTP.
+    async def _fake_exchange(token_url, client_id, client_secret, code, redirect_uri, verifier):
+        return {"access_token": "at", "refresh_token": "rt", "expires_in": 3600}
+
+    monkeypatch.setattr(cc_mod.oauth_helper, "exchange_code", _fake_exchange)
+
+    # 2b. Patch mcp_manager in custom_connectors module to record the call.
+    connect_calls = {}
+
+    class FakeMCPManager2:
+        async def connect_server(self, name, config):
+            connect_calls[name] = config
+            return {"name": name, "tools_loaded": 0, "tool_names": []}
+
+    monkeypatch.setattr(cc_mod, "mcp_manager", FakeMCPManager2())
+
+    # 2c. Patch invalidate_graph in custom_connectors module to a no-op.
+    monkeypatch.setattr(cc_mod, "invalidate_graph", lambda: None)
+
+    # 2d. Ensure store.py uses the temp DB (it binds DB_PATH at import time).
+    import server.core.database as db_module_ref
+    monkeypatch.setattr(store_mod, "DB_PATH", db_module_ref.DB_PATH)
+
+    # 3. Trigger the callback.
+    resp = client.get("/api/connectors/my-server/callback?code=thecode")
+    assert resp.status_code == 200
+    assert "connected" in resp.text.lower()
+
+    # 4a. Verify connect_server was called with correct name and config.
+    assert "my-server" in connect_calls
+    cfg = connect_calls["my-server"]
+    assert cfg["url"] == "https://srv.example/mcp"
+    assert cfg["headers"]["Authorization"] == "Bearer at"
+
+    # 4b. Verify tokens were persisted via direct DB query.
+    import aiosqlite
+
+    async def _check_tokens():
+        async with aiosqlite.connect(db_module_ref.DB_PATH) as db:
+            db.row_factory = aiosqlite.Row
+            async with db.execute(
+                "SELECT * FROM connector_tokens WHERE name=?", ("my-server",)
+            ) as cur:
+                row = await cur.fetchone()
+        return dict(row) if row else None
+
+    row = asyncio.get_event_loop().run_until_complete(_check_tokens())
+    assert row is not None
+    assert row["access_token"] == "at"
