@@ -99,13 +99,13 @@ export function InputBar({ convId }: Props) {
   }
 
   const placeholder = pendingApproval
-    ? 'Approve or deny the tool request above…'
+    ? 'authorization required above…'
     : isStreaming
-    ? 'Agent is thinking…'
-    : 'Message the agent…'
+    ? 'agent processing…'
+    : 'type a command or message…'
 
   return (
-    <div className="px-4 pb-5 pt-2">
+    <div className="px-4 pb-4 pt-2">
       <div className="relative">
         {showMenu && filteredCommands.length > 0 && (
           <SlashCommandMenu
@@ -115,56 +115,65 @@ export function InputBar({ convId }: Props) {
           />
         )}
         <div
-          className={`flex flex-col bg-input-bg rounded-2xl border transition-all duration-150 ${
+          className={`flex flex-col bg-deck-panel border transition-all duration-150 ${
             disabled
-              ? 'border-white/[0.07] opacity-75'
-              : 'border-white/[0.12] hover:border-white/[0.18] focus-within:border-white/25'
+              ? 'border-deck-line opacity-75'
+              : 'border-white/12 hover:border-amber/30 focus-within:border-amber/55 focus-within:shadow-glow-amber'
           }`}
         >
-          {/* Textarea */}
-          <textarea
-            ref={textareaRef}
-            value={text}
-            onChange={handleChange}
-            onKeyDown={onKeyDown}
-            disabled={disabled}
-            placeholder={placeholder}
-            rows={1}
-            className="w-full bg-transparent text-white text-[15px] placeholder-white/30 resize-none outline-none leading-relaxed px-4 pt-3.5 pb-2 min-h-[52px] max-h-[220px] overflow-y-auto"
-          />
+          {/* Prompt row */}
+          <div className="flex items-stretch">
+            <span className={`pl-3.5 pt-3.5 font-mono text-[15px] select-none shrink-0 ${
+              isStreaming ? 'text-cyan animate-led' : 'text-amber'
+            }`}>
+              ❯
+            </span>
+            <textarea
+              ref={textareaRef}
+              value={text}
+              onChange={handleChange}
+              onKeyDown={onKeyDown}
+              disabled={disabled}
+              placeholder={placeholder}
+              rows={1}
+              className="w-full bg-transparent text-white text-[15px] placeholder-white/25 resize-none outline-none leading-relaxed px-2.5 pt-3.5 pb-2 min-h-[52px] max-h-[220px] overflow-y-auto"
+            />
+          </div>
 
           {/* Bottom action row */}
-          <div className="flex items-center justify-between px-3 pb-3 pt-1">
+          <div className="flex items-center justify-between px-2.5 pb-2.5 pt-1">
             {/* Left: model selector */}
             <div className="flex items-center gap-2">
               <ModelSelector />
             </div>
 
-            {/* Right: Send button */}
+            {/* Right: keycap send */}
             <button
               onClick={submit}
               disabled={!canSend && !isStreaming}
               title={isStreaming ? 'Generating…' : 'Send (Enter)'}
-              className={`w-8 h-8 rounded-full flex items-center justify-center shrink-0 transition-all duration-150 ${
+              className={`h-8 px-3 flex items-center gap-1.5 font-mono text-[11px] tracking-wider uppercase rounded-md shrink-0 transition-all duration-150 ${
                 isStreaming
-                  ? 'bg-white/15 cursor-default'
+                  ? 'bg-cyan/15 text-cyan/80 cursor-default'
                   : canSend
-                  ? 'bg-white text-black hover:bg-white/90 shadow-sm'
-                  : 'bg-white/10 text-white/25 cursor-not-allowed'
+                  ? 'bg-amber text-black hover:bg-amber/90 shadow-glow-amber'
+                  : 'bg-white/[0.06] text-white/25 cursor-not-allowed'
               }`}
             >
               {isStreaming ? (
-                <Loader size={14} className="animate-spin text-white/60" />
+                <Loader size={14} className="animate-spin" />
               ) : (
-                <ArrowUp size={15} strokeWidth={2.5} />
+                <>
+                  send <ArrowUp size={13} strokeWidth={2.5} />
+                </>
               )}
             </button>
           </div>
         </div>
       </div>
 
-      <p className="text-center text-white/20 text-xs mt-2 select-none">
-        Agent can make mistakes — always verify important outputs.
+      <p className="text-center font-mono text-white/20 text-[10px] tracking-wide mt-2 select-none">
+        agent may err · verify critical output · <span className="text-amber/40">enter</span> to transmit · <span className="text-amber/40">/</span> for commands
       </p>
     </div>
   )

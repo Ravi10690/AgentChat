@@ -47,7 +47,7 @@ agent-chatbot/
 │   └── src/
 │       ├── main.tsx
 │       ├── App.tsx           # Root: Sidebar + ChatArea + SettingsModal + EmptyState
-│       ├── index.css         # Tailwind + Google Fonts (Outfit, JetBrains Mono)
+│       ├── index.css         # Tailwind + "Command Deck" design system (Hanken Grotesk + JetBrains Mono, grid/scan atmosphere, phosphor tokens)
 │       ├── api/
 │       │   ├── client.ts     # All API calls (fetch wrapper)
 │       │   └── types.ts      # TypeScript interfaces
@@ -86,10 +86,15 @@ agent-chatbot/
 │       └── skill_writer.py   # Auto-generates skills/<name>/SKILL.md per connector
 │
 ├── mcp_servers/              # Custom Python MCP servers
-│   └── gmail/
+│   └── gmail/                # Gmail MCP server — 18 tools, grouped read/write/delete
 │       ├── __main__.py       # Entry point: uv run python -m mcp_servers.gmail
-│       ├── server.py         # FastMCP server: list_emails, get_email, search_emails, send_email, list_labels
-│       └── auth.py           # Token read/refresh from chatbot.db connector_tokens table
+│       ├── server.py         # FastMCP("gmail") — registers every tools_* module
+│       ├── client.py         # Shared async httpx wrapper, MIME builder, body/attachment parsing, label name↔id resolution
+│       ├── auth.py           # Token read/refresh from chatbot.db connector_tokens table
+│       ├── tools_read.py     # READ tier: search_threads, get_thread, get_email, list_labels, list_drafts
+│       ├── tools_write.py    # WRITE tier: send_email, reply_to_email, mark_read/unread, archive, star, set_label, trash_email
+│       ├── tools_drafts.py   # create_draft, send_draft, delete_draft
+│       └── tools_labels.py   # create_label, delete_label
 │
 ├── skills/                   # Auto-generated — one subfolder per MCP connector
 │   └── <name>/
@@ -105,6 +110,28 @@ agent-chatbot/
 ├── uv.lock                   # Locked dependency tree
 └── run.sh                    # Quick-start script (installs uv, syncs deps, runs both servers)
 ```
+
+---
+
+## Frontend Design System — "Command Deck"
+
+The UI is themed as an **agent-as-operator console**: mono chrome, prose in a
+grotesk, amber phosphor with live-green/cyan telemetry.
+
+- **Fonts:** `font-mono` = JetBrains Mono (all chrome, labels, code, telemetry);
+  `font-sans` = Hanken Grotesk (message prose only).
+- **Surfaces:** `void` `#08090b` · `deck-rail` (sidebar) · `deck-canvas` (chat) ·
+  `deck-panel` / `deck-panel2` (cards) · `deck-line` hairlines.
+- **Signal palette:** `amber` (brand/primary) · `live` (online/ok) · `cyan`
+  (running/info) · `alert` (error/deny) · `viol` (remember). Legacy color
+  aliases (`accent`, `chat-bg`, `modal-bg`, …) are repointed to deck values so
+  untouched files (SettingsModal, Connectors/Models tabs) re-skin automatically.
+- **Atmosphere (index.css):** fixed engineering-grid + vignette via `body::before/after`,
+  a drifting `animate-scan` sweep in `App.tsx`, `.brackets` corner frames, `.led`
+  status dots, `.scanlines` and `.deck-label` helpers.
+- **Tailwind gotcha:** never build class names dynamically (`bg-${x}`) — JIT purges
+  them. Use full literal strings or a lookup map (see `ToolCallCard.tsx`).
+- Tokens live in `tailwind.config.js`; base classes/atmosphere in `src/index.css`.
 
 ---
 
@@ -173,6 +200,33 @@ useChat.sendMessage()                   frontend/hooks/useChat.ts
 
 ---
 
+## Model Selection (provider + model are separate)
+
+Provider and model name are **never concatenated**. The model name may itself
+contain slashes/colons (`meta/llama-3.1-...`, `glm-5.1:cloud`), so combining them
+would be ambiguous.
+
+- **Request body** (`/message`, `/resume`): `{ "provider": "ollama", "model": "glm-5.1:cloud", ... }`
+- **Factory:** `create_llm(provider, model)` (`server/core/llm_factory.py`)
+- **Cache:** graphs/LLMs keyed by `(provider, model)` tuple (`server/core/graph_manager.py`)
+- **Frontend:** selection is a `ModelRef = { provider, model }` (`config/models.ts`);
+  catalogue `model.id` holds the **raw** model name, provider comes from the parent
+  provider entry.
+- **Catalogue persistence:** the provider/model list shown in the selector is stored
+  **server-side** as `model_catalog.json` (repo root, git-ignored) via
+  `GET`/`PUT /api/models` (`server/api/models.py` + `server/core/model_catalog.py`).
+  The frontend hydrates it on startup (`hydrateProviders` in `store.ts`, called from
+  `App.tsx`) and PUTs the whole list on every edit, so edits survive restarts and are
+  shared across all browsers/ports hitting the backend. `config/models.ts` /
+  `DEFAULT_PROVIDERS` are only the bootstrap defaults used until the file exists.
+- **Tool-calling requirement:** the agent always `bind_tools(...)`, so every model in
+  the catalogue must be a valid, tool-calling-capable model id for its provider.
+  Models that don't support tool calling (or stale/removed ids) fail at inference —
+  e.g. NVIDIA `*-nano-8b-v1` (no tool support) and `minimaxai/minimax-m3` hang, and
+  deprecated ids like `*-ultra-253b-v1` return 404.
+
+---
+
 ## LangGraph Agent Graph
 
 ```
@@ -225,7 +279,7 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `server/conversations.py` | Conversation CRUD + tokens | CRUD endpoints |
 | `server/mcp_api.py` | MCP server management | add/remove/list |
 | `server/tools_api.py` | Tools listing | `GET /api/tools` |
-| `server/connector_catalog.py` | Static connector definitions | `CATALOG`, `CATALOG_BY_NAME` |
+| `server/connector_catalog.py` | Static connector definitions (oauth/npm/remote) | `CATALOG`, `CATALOG_BY_NAME` |
 | `server/connector_store.py` | OAuth token CRUD + refresh | `save_tokens()`, `get_tokens()`, `refresh_if_needed()` |
 | `server/connectors_api.py` | Connector list/auth/callback/disconnect | `/connectors/*` endpoints |
 | `agent/graph.py` | LangGraph graph definition | `build_graph()`, `mcp_manager`, `SYSTEM_PROMPT` |
@@ -236,6 +290,13 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `agent/tools/web_search.py` | Web search tool | `WEB_TOOLS` list |
 | `agent/mcp/connector.py` | MCP server lifecycle | `MCPConnectorManager` |
 | `agent/mcp/skill_writer.py` | SKILL.md generation | `SkillWriter` |
+| `mcp_servers/gmail/server.py` | FastMCP instance + tool registration | `mcp` |
+| `mcp_servers/gmail/client.py` | Gmail REST/MIME/label helpers | `api_*()`, `build_raw()`, `resolve_label_ids()` |
+| `mcp_servers/gmail/auth.py` | OAuth token read/refresh | `get_access_token()` |
+| `mcp_servers/gmail/tools_read.py` | Read-tier tools (threads, message, labels, drafts) | `register(mcp)` |
+| `mcp_servers/gmail/tools_write.py` | Write-tier tools (send/reply, state, labels, trash) | `register(mcp)` |
+| `mcp_servers/gmail/tools_drafts.py` | Draft create/send/delete | `register(mcp)` |
+| `mcp_servers/gmail/tools_labels.py` | Label create/delete | `register(mcp)` |
 | `frontend/src/components/SlashCommandMenu.tsx` | Slash command popup (pre-filtered list, keyboard nav) | `SlashCommandMenu` |
 | `frontend/src/hooks/useSlashCommands.ts` | Slash command definitions + REST dispatch | `useSlashCommands`, `COMMANDS` |
 
@@ -255,6 +316,11 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `LOG_LEVEL` | `INFO` | Console log level |
 | `GMAIL_CLIENT_ID` | — | Google OAuth client ID for Gmail connector |
 | `GMAIL_CLIENT_SECRET` | — | Google OAuth client secret for Gmail connector |
+
+> **Gmail OAuth scope:** the Gmail connector now requests `https://mail.google.com/`
+> (full access) — required for label management, drafts, and permanent delete.
+> Existing connections must be **reconnected** in Settings → Connectors once to
+> grant the new scope (the old `gmail.modify`/`readonly` tokens lack it).
 | `GOOGLE_CALENDAR_CLIENT_ID` | — | Google OAuth client ID for Calendar connector |
 | `GOOGLE_CALENDAR_CLIENT_SECRET` | — | Google OAuth client secret for Calendar connector |
 
@@ -279,9 +345,12 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `POST` | `/api/mcp/servers` | Add MCP server |
 | `DELETE` | `/api/mcp/servers/{name}` | Remove MCP server |
 | `GET` | `/api/tools` | List all available tools |
+| `GET` | `/api/models` | Get the persisted provider/model catalogue (or defaults) |
+| `PUT` | `/api/models` | Replace + persist the full provider/model catalogue |
 | `GET` | `/api/connectors` | List connector catalog + live status |
 | `GET` | `/api/connectors/{name}/auth` | Get OAuth URL to open in browser |
 | `GET` | `/api/connectors/{name}/callback` | OAuth callback (called by Google) |
+| `POST` | `/api/connectors/{name}/connect` | Connect a catalog remote connector (SSE) with optional bearer token |
 | `DELETE` | `/api/connectors/{name}` | Disconnect connector + remove tokens |
 
 ---
@@ -339,12 +408,19 @@ in `mcp_config.json` automatically.
 | `server/connector_store.py` | ~90 |
 | `server/connectors_api.py` | ~130 |
 | `frontend/src/components/ConnectorsTab.tsx` | ~185 |
-| `frontend/src/components/InputBar.tsx` | ~170 |
-| `frontend/src/components/Message.tsx` | ~145 |
-| `frontend/src/components/SlashCommandMenu.tsx` | ~40 |
+| `frontend/src/components/InputBar.tsx` | 180 |
+| `frontend/src/components/Message.tsx` | 159 |
+| `frontend/src/components/Sidebar.tsx` | 238 |
+| `frontend/src/components/SlashCommandMenu.tsx` | 39 |
+| `frontend/src/index.css` | 135 |
 | `frontend/src/hooks/useSlashCommands.ts` | ~100 |
-| `mcp_servers/gmail/server.py` | ~170 |
-| `mcp_servers/gmail/auth.py` | ~65 |
+| `mcp_servers/gmail/server.py` | 19 |
+| `mcp_servers/gmail/client.py` | 128 |
+| `mcp_servers/gmail/auth.py` | 85 |
+| `mcp_servers/gmail/tools_read.py` | 120 |
+| `mcp_servers/gmail/tools_write.py` | 126 |
+| `mcp_servers/gmail/tools_drafts.py` | 44 |
+| `mcp_servers/gmail/tools_labels.py` | 28 |
 
 All files are under the **300-line limit**.
 

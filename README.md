@@ -1,6 +1,6 @@
-# 🤖 Agent Chatbot
+# Agent Chatbot
 
-A Claude Code-like agent chatbot — but in your browser. Built with **LangGraph** (graph-based agent) and **Chainlit** (chat UI).
+A Claude-like agent chatbot in your browser. Built with **LangGraph** (graph-based agent), **FastAPI** (backend), and **React** (custom UI).
 
 ## Features
 
@@ -16,19 +16,13 @@ A Claude Code-like agent chatbot — but in your browser. Built with **LangGraph
 
 ---
 
-## Quick Start (with uv — recommended)
+## Quick Start
 
 ### 1. Install uv (if you don't have it)
 
 ```bash
 # macOS / Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# Windows (PowerShell)
-powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
-
-# Or via pip
-pip install uv
 ```
 
 ### 2. Configure environment
@@ -36,80 +30,47 @@ pip install uv
 ```bash
 cd agent-chatbot
 cp .env.example .env
-# Open .env and add your ANTHROPIC_API_KEY or OPENAI_API_KEY
+# Open .env and add your OPENAI_API_KEY or OLLAMA_API_KEY
 ```
 
-### 3. Run — one command
+### 3. Run
 
 ```bash
-# macOS / Linux
 ./run.sh
-
-# Windows
-run.bat
 ```
 
-That's it — `uv` installs all dependencies into an isolated virtualenv and launches Chainlit at **http://localhost:8000**.
+This installs all dependencies and starts:
+- **Backend** at http://localhost:8000
+- **Frontend** at http://localhost:5173 ← open this in your browser
 
-### Manual run (if you prefer)
+### Manual run
 
 ```bash
-cd agent-chatbot
-uv sync                                   # install deps
-uv run chainlit run app.py --port 8000   # start server
+# Terminal 1 — backend
+uv sync
+uv run uvicorn server.main:app --reload --port 8000
+
+# Terminal 2 — frontend
+cd frontend
+npm install
+npm run dev
 ```
-
-### With optional extras
-
-```bash
-# Add MCP connector support
-uv sync --extra mcp
-
-# Add SQLite persistent memory
-uv sync --extra sqlite
-
-# Everything
-uv sync --extra all
-```
-
----
-
-## Commands
-
-Type these in the chat:
-
-| Command | Description |
-|---|---|
-| `/help` | Show all commands |
-| `/mcp` | View MCP connector status and instructions |
-| `/mcp-add <name> <command> [args]` | Connect an MCP server |
-| `/mcp-remove <name>` | Disconnect an MCP server |
-| `/tools` | List all available tools |
-| `/permissions` | Show tools pre-approved for this session |
-| `/revoke` | Revoke all session permissions |
-| `/clear` | Start a new conversation (resets memory) |
 
 ---
 
 ## MCP Connectors
 
-Connect any MCP-compatible server:
+Connect any MCP-compatible server via **Settings → MCP Connectors → Add Connector**.
 
-```bash
-# GitHub
-/mcp-add github npx @modelcontextprotocol/server-github
+Popular connectors:
 
-# Local filesystem
-/mcp-add files npx @modelcontextprotocol/server-filesystem ~/Documents
+| Name | Command | Args |
+|---|---|---|
+| github | npx | @modelcontextprotocol/server-github |
+| filesystem | npx | @modelcontextprotocol/server-filesystem ~/Documents |
+| brave-search | npx | @modelcontextprotocol/server-brave-search |
 
-# SQLite database
-/mcp-add db uvx mcp-server-sqlite --db-path ~/mydb.sqlite
-
-# Brave Search
-/mcp-add brave npx @modelcontextprotocol/server-brave-search
-```
-
-When connected, a `skills/<name>/SKILL.md` is auto-generated documenting the connector's tools and usage patterns. The agent reads these files to understand when and how to use each connector.
+When connected, a `skills/<name>/SKILL.md` is auto-generated documenting the connector's tools. The agent reads these to understand how to use each connector.
 
 ---
 
@@ -120,66 +81,15 @@ Every time the agent wants to run a tool, it pauses and shows you:
 ```
 ⏸️ Tool Approval Required
 
-Tool: `write_file`
-Arguments:
-{
-  "path": "/home/ravi/notes.txt",
-  "content": "Hello world"
-}
+Tool: write_file
+Arguments: { "path": "/home/user/notes.txt", "content": "Hello" }
 
-[ ✅ Approve ]  [ 🔐 Approve + Remember for Session ]  [ ❌ Deny ]
+[ ✅ Approve ]  [ 🔐 Approve + Remember ]  [ ❌ Deny ]
 ```
 
 - **Approve** — run this one tool call
-- **Approve + Remember** — auto-approve this tool for the rest of the session (no more prompts)
+- **Approve + Remember** — auto-approve this tool for the rest of the session
 - **Deny** — block this tool call; agent continues without it
-
----
-
-## Project Structure
-
-```
-agent-chatbot/
-├── app.py                      # Chainlit entry point
-├── agent/
-│   ├── graph.py                # LangGraph StateGraph definition
-│   ├── state.py                # Agent state schema
-│   ├── tools/
-│   │   ├── file_tools.py       # read/write/edit/delete/list
-│   │   └── web_search.py       # DuckDuckGo / Tavily search
-│   └── mcp/
-│       ├── connector.py        # MCP server manager
-│       └── skill_writer.py     # Auto-generates skill.md
-├── skills/                     # Auto-generated connector docs
-│   └── <connector-name>/
-│       └── SKILL.md
-├── mcp_config.json             # Saved connector configs
-├── .chainlit/config.toml       # Chainlit settings
-├── .env                        # Your API keys (not committed)
-├── .env.example                # Template
-└── requirements.txt
-```
-
----
-
-## Adding Production Persistence
-
-By default, conversation memory is in-memory (lost on restart). For persistent memory across restarts, use SQLite:
-
-```bash
-pip install langgraph-checkpoint-sqlite
-```
-
-Then in `agent/graph.py`, replace:
-```python
-from langgraph.checkpoint.memory import MemorySaver
-checkpointer = MemorySaver()
-```
-with:
-```python
-from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
-checkpointer = await AsyncSqliteSaver.from_conn_string("agent_memory.db").__aenter__()
-```
 
 ---
 
@@ -187,7 +97,25 @@ checkpointer = await AsyncSqliteSaver.from_conn_string("agent_memory.db").__aent
 
 Set one of these in `.env`:
 
-| Provider | Key | Default Model |
+| Provider | Env var | Default model |
 |---|---|---|
-| Anthropic | `ANTHROPIC_API_KEY` | `claude-sonnet-4-5` |
-| OpenAI | `OPENAI_API_KEY` | `gpt-4o` |
+| OpenAI | `OPENAI_API_KEY` | `gpt-4o` (set `OPENAI_MODEL` to override) |
+| Ollama (cloud) | `OLLAMA_API_KEY` | `glm-5.1:cloud` |
+
+---
+
+## Project Structure
+
+```
+agent-chatbot/
+├── server/          # FastAPI backend (REST API + SSE streaming)
+├── frontend/        # React 18 + Vite + Tailwind CSS UI
+├── agent/           # Core LangGraph agent (no UI dependency)
+│   ├── graph.py     # LangGraph StateGraph definition
+│   ├── tools/       # file_tools + web_search
+│   └── mcp/         # MCP server connector + skill writer
+├── skills/          # Auto-generated MCP connector docs
+├── mcp_config.json  # Saved connector configs
+├── .env             # API keys (not committed)
+└── run.sh           # Quick-start script
+```

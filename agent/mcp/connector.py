@@ -47,15 +47,20 @@ class MCPConnectorManager:
 
         servers_to_load = dict(self.connected_servers)
         for name, cfg in servers_to_load.items():
-            # Extract the base config fields needed for connection
-            config = {
-                "command": cfg.get("command", ""),
-                "args": cfg.get("args", []),
-                "env": cfg.get("env", {}),
-                "transport": cfg.get("transport", "stdio"),
-            }
-            if not config["command"]:
-                continue
+            if cfg.get("url"):
+                config = {
+                    "url": cfg["url"],
+                    "headers": cfg.get("headers", {}),
+                }
+            else:
+                config = {
+                    "command": cfg.get("command", ""),
+                    "args": cfg.get("args", []),
+                    "env": cfg.get("env", {}),
+                    "transport": cfg.get("transport", "stdio"),
+                }
+                if not config["command"]:
+                    continue
             try:
                 result = await self.connect_server(name, config)
                 print(f"✅ MCP '{name}' loaded: {result['tools_loaded']} tool(s)")
@@ -136,20 +141,28 @@ class MCPConnectorManager:
         """Load tools from an MCP server using langchain-mcp-adapters >= 0.1.0."""
         from langchain_mcp_adapters.client import MultiServerMCPClient
 
-        env = {**os.environ, **config.get("env", {})}
-        env.pop("PS1", None)  # Suppress "unexpanded variable reference" warning from MCP sessions
-        server_config = {
-            name: {
-                "command": config["command"],
-                "args": config.get("args", []),
-                "env": env,
-                "transport": config.get("transport", "stdio"),
+        if config.get("url"):
+            server_config = {
+                name: {
+                    "url": config["url"],
+                    "transport": config.get("transport", "http"),  # "http" = Streamable HTTP (modern); "sse" = legacy
+                    "headers": config.get("headers", {}),
+                }
             }
-        }
+        else:
+            env = {**os.environ, **config.get("env", {})}
+            env.pop("PS1", None)
+            server_config = {
+                name: {
+                    "command": config["command"],
+                    "args": config.get("args", []),
+                    "env": env,
+                    "transport": config.get("transport", "stdio"),
+                }
+            }
 
         client = MultiServerMCPClient(server_config)
         tools = await client.get_tools()
-        # Prefix tool names with server name to avoid conflicts
         for tool in tools:
             tool.name = f"{name}_{tool.name}"
         return tools
@@ -178,6 +191,7 @@ class MCPConnectorManager:
                 "name": name,
                 "command": cfg.get("command", ""),
                 "args": cfg.get("args", []),
+                "url": cfg.get("url", ""),
                 "tool_count": cfg.get("tool_count", 0),
                 "tool_names": cfg.get("tool_names", []),
                 "connected_at": cfg.get("connected_at", ""),

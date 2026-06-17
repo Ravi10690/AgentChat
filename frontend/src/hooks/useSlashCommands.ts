@@ -16,8 +16,43 @@ export const COMMANDS: SlashCommand[] = [
   { name: 'permissions', description: 'Show session tool permissions' },
   { name: 'revoke',      description: 'Revoke a tool permission' },
   { name: 'tokens',      description: 'Show token usage stats' },
+  { name: 'context',     description: 'Show context window usage with visual bar' },
   { name: 'tools',       description: 'List all available tools' },
 ]
+
+function buildTokenDisplay(stats: {
+  total: number
+  limit: number
+  usage_pct: number
+  by_role: Record<string, number>
+  input_tokens: number
+  output_tokens: number
+}): string {
+  const BAR_WIDTH = 20
+  const filled = Math.round((stats.usage_pct / 100) * BAR_WIDTH)
+  const bar = '█'.repeat(filled) + '░'.repeat(BAR_WIDTH - filled)
+
+  const status =
+    stats.usage_pct >= 90 ? '🔴 Critical' :
+    stats.usage_pct >= 70 ? '🟡 Warning'  :
+                             '🟢 OK'
+
+  const byRole = Object.entries(stats.by_role)
+    .map(([role, count]) => `${role}: ${(count as number).toLocaleString()}`)
+    .join(' · ')
+
+  const llmLine = (stats.input_tokens + stats.output_tokens) > 0
+    ? `\n\n**LLM reported** — input: ${stats.input_tokens.toLocaleString()} · output: ${stats.output_tokens.toLocaleString()} · total: ${(stats.input_tokens + stats.output_tokens).toLocaleString()}`
+    : ''
+
+  return (
+    `**Context window** — ${status}\n\n` +
+    `\`[${bar}]\` ${stats.usage_pct}%\n\n` +
+    `**Used:** ${stats.total.toLocaleString()} / ${stats.limit.toLocaleString()} tokens\n\n` +
+    `**By role:** ${byRole}` +
+    llmLine
+  )
+}
 
 export function useSlashCommands(convId: string) {
   const appendMessage = useStore((s) => s.appendMessage)
@@ -49,14 +84,10 @@ export function useSlashCommands(convId: string) {
           break
         }
 
-        case 'tokens': {
+        case 'tokens':
+        case 'context': {
           const stats = await api.conversations.tokens(convId)
-          const byRole = Object.entries(stats.by_role)
-            .map(([role, count]) => `${role}: ${(count as number).toLocaleString()}`)
-            .join(' · ')
-          sysMsg('tokens',
-            `**Token usage** — ${stats.total.toLocaleString()} / ${stats.limit.toLocaleString()} (${stats.usage_pct}%)\n\n${byRole}`
-          )
+          sysMsg(name, buildTokenDisplay(stats))
           break
         }
 

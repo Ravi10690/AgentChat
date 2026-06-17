@@ -1,0 +1,135 @@
+@import url('https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ════════════════════════════════════════════════════════════════════
+   COMMAND DECK — agent-as-operator console
+   Mono chrome · Hanken prose · amber phosphor · live-green telemetry
+   ════════════════════════════════════════════════════════════════════ */
+
+@layer base {
+  :root {
+    --amber: #ffb454;
+    --live:  #43d17a;
+    --cyan:  #4fd1e0;
+    --alert: #ff6157;
+    --grid:  rgba(255, 255, 255, 0.022);
+    --line:  rgba(255, 255, 255, 0.07);
+  }
+
+  * { box-sizing: border-box; }
+  html, body, #root { height: 100%; margin: 0; padding: 0; }
+
+  body {
+    background: #08090b;
+    color: #e8ecf1;
+    font-family: 'Hanken Grotesk', system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    font-size: 15px;
+    letter-spacing: -0.005em;
+  }
+
+  /* Faint engineering grid laid over the whole deck */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background-image:
+      linear-gradient(var(--grid) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 44px 44px;
+    mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 30%, transparent 95%);
+  }
+
+  /* Warm vignette + cool counter-glow */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    background:
+      radial-gradient(1100px 700px at 78% -8%, rgba(255, 180, 84, 0.05), transparent 60%),
+      radial-gradient(900px 600px at 0% 110%, rgba(79, 209, 224, 0.035), transparent 60%);
+  }
+
+  /* Thin terminal scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(255, 180, 84, 0.18); border-radius: 0; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(255, 180, 84, 0.4); }
+
+  ::selection { background: rgba(255, 180, 84, 0.28); color: #fff; }
+}
+
+@layer components {
+  /* Section eyebrow — uppercase mono micro-label */
+  .deck-label {
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-white/30 select-none;
+  }
+
+  /* 32×32 icon button */
+  .icon-btn {
+    @apply flex items-center justify-center w-8 h-8 rounded-md
+           text-white/35 hover:text-amber hover:bg-amber/[0.08]
+           transition-all duration-150 cursor-pointer;
+  }
+
+  /* Form input */
+  .input-field {
+    @apply w-full bg-white/[0.03] border border-white/10 rounded-md
+           px-3 py-2 text-white text-sm placeholder-white/25 font-mono
+           outline-none focus:border-amber/40 focus:bg-amber/[0.03] transition-colors;
+  }
+
+  /* Settings modal sidebar tab */
+  .settings-tab {
+    @apply flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] font-mono
+           text-white/40 hover:text-white/85 hover:bg-white/[0.05]
+           transition-all duration-150 cursor-pointer w-full text-left;
+  }
+  .settings-tab.active {
+    @apply text-amber bg-amber/[0.1];
+    box-shadow: inset 2px 0 0 var(--amber);
+  }
+
+  /* Sidebar bottom nav button */
+  .sidebar-nav-btn {
+    @apply flex items-center gap-2.5 w-full px-3 py-2 rounded-md font-mono
+           text-white/40 hover:text-amber hover:bg-amber/[0.07]
+           text-[12px] tracking-tight transition-all duration-150 cursor-pointer;
+  }
+
+  /* Pulsing status LED */
+  .led {
+    @apply w-1.5 h-1.5 rounded-full shrink-0;
+    box-shadow: 0 0 8px -1px currentColor;
+  }
+
+  /* Corner-bracket frame for instrument panels */
+  .brackets { position: relative; }
+  .brackets::before,
+  .brackets::after {
+    content: '';
+    position: absolute;
+    width: 9px; height: 9px;
+    border-color: rgba(255, 180, 84, 0.5);
+    pointer-events: none;
+  }
+  .brackets::before { top: 0; left: 0; border-top: 1px solid; border-left: 1px solid; }
+  .brackets::after  { bottom: 0; right: 0; border-bottom: 1px solid; border-right: 1px solid; }
+}
+
+@layer utilities {
+  .text-glow-amber { text-shadow: 0 0 16px rgba(255, 180, 84, 0.5); }
+  .scanlines {
+    background-image: repeating-linear-gradient(
+      0deg, rgba(255, 255, 255, 0.025) 0px, rgba(255, 255, 255, 0.025) 1px,
+      transparent 1px, transparent 3px
+    );
+  }
+}

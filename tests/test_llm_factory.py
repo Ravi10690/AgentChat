@@ -7,7 +7,7 @@ def test_openrouter_raises_without_api_key(monkeypatch):
     monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
     from server.core.llm_factory import create_llm
     with pytest.raises(ValueError, match="OPENROUTER_API_KEY not set"):
-        create_llm("openrouter/deepseek/deepseek-r1")
+        create_llm("openrouter", "deepseek/deepseek-r1")
 
 
 def test_openrouter_instantiates_with_api_key(monkeypatch):
@@ -19,7 +19,8 @@ def test_openrouter_instantiates_with_api_key(monkeypatch):
         import importlib
         import server.core.llm_factory as factory
         importlib.reload(factory)
-        result = factory.create_llm("openrouter/deepseek/deepseek-r1")
+        # Model name keeps its slashes — provider is passed separately
+        result = factory.create_llm("openrouter", "deepseek/deepseek-r1")
     mock_cls.assert_called_once_with(
         model="deepseek/deepseek-r1",
         api_key="test-key",
@@ -31,10 +32,16 @@ def test_openrouter_instantiates_with_api_key(monkeypatch):
 def test_unknown_provider_raises():
     from server.core.llm_factory import create_llm
     with pytest.raises(ValueError, match="Unknown provider 'bogus'"):
-        create_llm("bogus/some-model")
+        create_llm("bogus", "some-model")
 
 
-def test_invalid_format_raises():
+def test_missing_model_raises():
     from server.core.llm_factory import create_llm
-    with pytest.raises(ValueError, match="Invalid model format"):
-        create_llm("no-slash-here")
+    with pytest.raises(ValueError, match="Both provider and model are required"):
+        create_llm("openai", "")
+
+
+def test_missing_provider_raises():
+    from server.core.llm_factory import create_llm
+    with pytest.raises(ValueError, match="Both provider and model are required"):
+        create_llm("", "gpt-4o")

@@ -8,9 +8,76 @@
     ],
     "env": {},
     "transport": "stdio",
-    "connected_at": "2026-04-08T00:11:48.364192",
+    "connected_at": "2026-06-17T17:50:38.437418",
     "tool_count": 14,
     "tool_names": [
+      "filesystem_read_file",
+      "filesystem_read_text_file",
+      "filesystem_read_media_file",
+      "filesystem_read_multiple_files",
+      "filesystem_write_file",
+      "filesystem_edit_file",
+      "filesystem_create_directory",
+      "filesystem_list_directory",
+      "filesystem_list_directory_with_sizes",
+      "filesystem_directory_tree",
+      "filesystem_move_file",
+      "filesystem_search_files",
+      "filesystem_get_file_info",
+      "filesystem_list_allowed_directories"
+    ]
+  },
+  "gmail": {
+    "command": "uv",
+    "args": [
+      "run",
+      "python",
+      "-m",
+      "mcp_servers.gmail"
+    ],
+    "env": {},
+    "transport": "stdio",
+    "connected_at": "2026-06-17T17:50:38.935479",
+    "tool_count": 18,
+    "tool_names": [
+      "gmail_search_threads",
+      "gmail_get_thread",
+      "gmail_get_email",
+      "gmail_list_labels",
+      "gmail_list_drafts",
+      "gmail_send_email",
+      "gmail_reply_to_email",
+      "gmail_mark_read",
+      "gmail_mark_unread",
+      "gmail_archive",
+      "gmail_star",
+      "gmail_set_label",
+      "gmail_trash_email",
+      "gmail_create_draft",
+      "gmail_send_draft",
+      "gmail_delete_draft",
+      "gmail_create_label",
+      "gmail_delete_label"
+    ]
+  },
+  "finance-manager": {
+    "url": "https://finapp.extraitem123.workers.dev/mcp",
+    "headers": {
+      "Authorization": "Bearer fmcp_wckZmdQkWs7h7jJw3XHsRrWlBBAW_9RO6pOnTDYTi28"
+    },
+    "connected_at": "2026-06-17T17:50:40.931871",
+    "tool_count": 10,
+    "tool_names": [
+      "finance-manager_get_reference",
+      "finance-manager_query_transactions",
+      "finance-manager_get_summary",
+      "finance-manager_add_transaction",
+      "finance-manager_update_transaction",
+      "finance-manager_delete_transaction",
+      "finance-manager_add_category",
+      "finance-manager_add_subcategory",
+      "finance-manager_add_payment_method",
+      "finance-manager_update_opening_balance"
     ]
   }
 }

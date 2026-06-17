@@ -3,32 +3,32 @@
 To add a new connector, append one dict to CATALOG. No other code changes needed.
 """
 
-from typing import TypedDict
+from typing import TypedDict, NotRequired
 
 
 class ConnectorDef(TypedDict):
     name: str           # unique slug, e.g. "gmail"
     label: str          # display name, e.g. "Gmail"
     description: str
-    type: str           # "oauth" | "npm"
-    provider: str       # "google" | "" (npm connectors leave this empty)
-    scopes: list[str]   # OAuth scopes (empty for npm)
+    type: str           # "oauth" | "npm" | "remote"
+    provider: str       # "google" | "" (npm/remote connectors leave this empty)
+    scopes: list[str]   # OAuth scopes (empty for npm/remote)
     mcp_package: str    # npm package name to run via npx (empty when python_module is set)
     python_module: str  # Python module to run via `uv run python -m` (overrides mcp_package)
     env_keys: list[str] # env vars required — first two are client_id/client_secret for OAuth
     default_args: list[str]  # extra CLI args passed to the MCP server
+    url: NotRequired[str]    # SSE endpoint for remote connectors
 
 
 CATALOG: list[ConnectorDef] = [
     {
         "name": "gmail",
         "label": "Gmail",
-        "description": "Read and send email via Gmail",
+        "description": "Read, send, organize, and delete Gmail messages, drafts, and labels",
         "type": "oauth",
         "provider": "google",
         "scopes": [
-            "https://www.googleapis.com/auth/gmail.modify",
-            "https://www.googleapis.com/auth/gmail.readonly",
+            "https://mail.google.com/",
         ],
         "mcp_package": "",
         "python_module": "mcp_servers.gmail",

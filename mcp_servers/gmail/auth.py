@@ -53,7 +53,20 @@ def _refresh_token(refresh_token: str) -> str:
         },
         timeout=10,
     )
-    resp.raise_for_status()
+    if resp.status_code != 200:
+        # Refresh token is dead (expired/revoked). Flag for reconnect so the UI
+        # surfaces "needs_reauth", and raise a clear, actionable message.
+        try:
+            c = sqlite3.connect(_db_path())
+            c.execute("UPDATE connector_tokens SET needs_reauth=1 WHERE name='gmail'")
+            c.commit()
+            c.close()
+        except Exception:
+            pass
+        raise RuntimeError(
+            "Gmail authorization has expired or been revoked. "
+            "Reconnect Gmail in Settings → Connectors to continue."
+        )
     data = resp.json()
 
     new_token = data["access_token"]

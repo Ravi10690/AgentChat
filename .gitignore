@@ -1,0 +1,35 @@
+# Worktrees
+.worktrees/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Environment
+.env
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Runtime, UI-edited model catalogue (defaults live in code)
+model_catalog.json
+
+# Logs
+logs/
+
+# Node
+node_modules/
+frontend/dist/
+frontend/tsconfig.tsbuildinfo
+*.tsbuildinfo
+
+# IDE
+.idea/
+.vscode/
+*.swp

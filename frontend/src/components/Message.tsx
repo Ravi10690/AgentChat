@@ -1,11 +1,11 @@
 /**
- * Message — renders a single chat message.
+ * Message — a single entry in the deck log.
  *
- * User:      right-aligned pill bubble, no avatar
- * Assistant: left-aligned full-width text, small bot icon prefix
+ * Operator (user): right-aligned panel, amber accent, "OPERATOR" tag
+ * Agent (assistant): left log entry under a "◇ AGENT" header rail
+ * System: a console notice band
  */
 
-import { Bot } from 'lucide-react'
 import type { Message as IMessage } from '../api/types'
 import { ToolCallCard } from './ToolCallCard'
 
@@ -16,7 +16,7 @@ interface Props {
 export function Message({ message }: Props) {
   const isUser = message.role === 'user'
 
-  /* ── System message ────────────────────────────────────────────────────── */
+  /* ── System notice ─────────────────────────────────────────────────────── */
   if (message.role === 'system') {
     const raw = message.parts[0]?.type === 'text' ? message.parts[0].content : ''
     const newlineIdx = raw.indexOf('\n\n')
@@ -24,14 +24,12 @@ export function Message({ message }: Props) {
     const body = newlineIdx !== -1 ? raw.slice(newlineIdx + 2) : raw
 
     return (
-      <div className="flex justify-center mb-4 px-4">
-        <div className="max-w-[80%] bg-white/5 border border-white/10 rounded-xl px-4 py-3">
-          {header && (
-            <div className="text-white/30 text-[10px] tracking-widest mb-2 uppercase font-mono">
-              ⚡ {header}
-            </div>
-          )}
-          <div className="text-white/80 text-[14px] leading-relaxed">
+      <div className="my-5 animate-rise">
+        <div className="brackets bg-cyan/[0.04] border border-cyan/20 px-4 py-3">
+          <div className="font-mono text-[10px] tracking-[0.2em] mb-2 uppercase text-cyan/80">
+            ⚡ {header ?? 'system'}
+          </div>
+          <div className="text-white/75 text-[14px] leading-relaxed">
             <TextWithMarkdown content={body} />
           </div>
         </div>
@@ -39,29 +37,38 @@ export function Message({ message }: Props) {
     )
   }
 
-  /* ── User message ──────────────────────────────────────────────────────── */
+  /* ── Operator (user) ───────────────────────────────────────────────────── */
   if (isUser) {
     return (
-      <div className="flex justify-end mb-6">
-        <div className="max-w-[75%] bg-msg-user rounded-[20px] rounded-tr-[6px] px-5 py-3 text-white text-[15px] leading-[1.65] whitespace-pre-wrap break-words">
-          {message.parts.map((p, i) =>
-            p.type === 'text' ? <span key={i}>{p.content}</span> : null
-          )}
+      <div className="flex justify-end mb-7 animate-rise">
+        <div className="max-w-[78%]">
+          <div className="flex items-center justify-end gap-1.5 mb-1.5 pr-1">
+            <span className="font-mono text-[9px] tracking-[0.22em] text-amber/70 uppercase">operator</span>
+            <span className="font-mono text-[11px] text-amber/70">▸</span>
+          </div>
+          <div className="bg-amber/[0.07] border border-amber/20 border-r-2 border-r-amber/70 px-4 py-2.5
+                          text-white text-[15px] leading-[1.6] whitespace-pre-wrap break-words rounded-l-lg">
+            {message.parts.map((p, i) =>
+              p.type === 'text' ? <span key={i}>{p.content}</span> : null
+            )}
+          </div>
         </div>
       </div>
     )
   }
 
-  /* ── Assistant message ─────────────────────────────────────────────────── */
+  /* ── Agent (assistant) ─────────────────────────────────────────────────── */
   return (
-    <div className="flex gap-3 mb-6">
-      {/* Small bot icon */}
-      <div className="shrink-0 w-7 h-7 rounded-full bg-accent/20 border border-accent/25 flex items-center justify-center mt-0.5">
-        <Bot size={14} className="text-accent" strokeWidth={1.75} />
+    <div className="mb-7 animate-rise">
+      {/* Header rail */}
+      <div className="flex items-center gap-2 mb-2">
+        <span className="font-mono text-[11px] text-amber">◇</span>
+        <span className="font-mono text-[10px] tracking-[0.22em] text-white/40 uppercase">agent</span>
+        <span className="flex-1 h-px bg-deck-line" />
       </div>
 
-      {/* Content */}
-      <div className="flex-1 min-w-0 text-white/90 text-[15px] leading-[1.7]">
+      {/* Content — indented under the rail */}
+      <div className="pl-[18px] border-l border-deck-line ml-[5px] min-w-0 text-white/90 text-[15px] leading-[1.72]">
         {message.parts.map((part, i) => {
           if (part.type === 'text') {
             return (
@@ -76,9 +83,9 @@ export function Message({ message }: Props) {
           return null
         })}
 
-        {/* Blinking cursor while streaming */}
+        {/* Phosphor caret while streaming */}
         {message.streaming && (
-          <span className="inline-block w-[2px] h-[16px] bg-white/50 animate-pulse ml-0.5 align-middle rounded-full" />
+          <span className="inline-block w-[8px] h-[15px] bg-amber ml-0.5 align-middle animate-blink shadow-glow-amber" />
         )}
       </div>
     </div>
@@ -101,13 +108,14 @@ function TextWithMarkdown({ content }: { content: string }) {
     }
     const lang = match[1]
     parts.push(
-      <div key={match.index} className="my-3 rounded-xl overflow-hidden border border-white/10">
-        {lang && (
-          <div className="px-4 py-1.5 bg-white/5 text-white/40 text-xs font-mono border-b border-white/10">
-            {lang}
-          </div>
-        )}
-        <pre className="px-4 py-3 bg-black/30 overflow-x-auto text-[13px] text-white/85 font-mono whitespace-pre leading-relaxed">
+      <div key={match.index} className="my-3 overflow-hidden border border-deck-line bg-void/60">
+        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.03] border-b border-deck-line">
+          <span className="led bg-alert/70 w-2 h-2" />
+          <span className="led bg-amber/70 w-2 h-2" />
+          <span className="led bg-live/70 w-2 h-2" />
+          <span className="ml-2 font-mono text-[10px] text-white/35 tracking-wider">{lang || 'sh'}</span>
+        </div>
+        <pre className="px-4 py-3 overflow-x-auto text-[12.5px] text-white/85 font-mono whitespace-pre leading-relaxed">
           <code>{match[2].replace(/\n$/, '')}</code>
         </pre>
       </div>
@@ -134,7 +142,7 @@ function InlineText({ text }: { text: string }) {
     const token = match[1]
     if (token.startsWith('`')) {
       parts.push(
-        <code key={key++} className="px-1.5 py-0.5 bg-white/10 rounded-md text-[13px] text-white/85 font-mono">
+        <code key={key++} className="px-1.5 py-0.5 bg-amber/[0.1] border border-amber/15 rounded text-[13px] text-amber font-mono">
           {token.slice(1, -1)}
         </code>
       )

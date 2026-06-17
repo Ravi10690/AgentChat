@@ -5,6 +5,7 @@ from urllib.parse import urlencode
 
 import httpx
 from fastapi import APIRouter, HTTPException
+from ..core.models import RemoteConnectRequest
 from fastapi.responses import HTMLResponse
 
 from agent.core.graph import mcp_manager
@@ -12,7 +13,7 @@ from agent.logger import get_logger
 from ..connectors.catalog import CATALOG, CATALOG_BY_NAME
 from ..connectors.store import (
     save_tokens, delete_tokens,
-    list_connected, refresh_if_needed,
+    list_connected, refresh_if_needed, list_needs_reauth,
 )
 from ..core.graph_manager import invalidate_graph
 
@@ -28,12 +29,14 @@ def _missing_env_keys(defn: dict) -> list[str]:
     return [k for k in defn["env_keys"] if not os.getenv(k)]
 
 
-def _connector_status(defn: dict, connected_oauth: set[str], mcp_names: set[str]) -> str:
-    if _missing_env_keys(defn):
+def _connector_status(
+    defn: dict, connected_oauth: set[str], mcp_names: set[str], reauth_names: set[str]
+) -> str:
+    if defn["type"] != "remote" and _missing_env_keys(defn):
         return "setup_required"
     if defn["type"] == "oauth" and defn["name"] in connected_oauth:
-        return "connected"
-    if defn["type"] == "npm" and defn["name"] in mcp_names:
+        return "needs_reauth" if defn["name"] in reauth_names else "connected"
+    if defn["type"] in ("npm", "remote") and defn["name"] in mcp_names:
         return "connected"
     return "not_connected"
 
@@ -49,6 +52,7 @@ def _tool_count(defn: dict, mcp_servers: list) -> int:
 async def list_connectors():
     """Return catalog of all connectors merged with live connection status."""
     connected_oauth = set(await list_connected())
+    reauth_names = set(await list_needs_reauth())
     mcp_servers = mcp_manager.list_servers()
     mcp_names = {s["name"] for s in mcp_servers}
 
@@ -58,12 +62,13 @@ async def list_connectors():
             "label": defn["label"],
             "description": defn["description"],
             "type": defn["type"],
-            "status": _connector_status(defn, connected_oauth, mcp_names),
+            "status": _connector_status(defn, connected_oauth, mcp_names, reauth_names),
             "tool_count": _tool_count(defn, mcp_servers),
             "missing_env_keys": _missing_env_keys(defn),
             "mcp_package": defn["mcp_package"],
             "default_args": defn["default_args"],
             "env_keys": defn["env_keys"],
+            "url": defn.get("url", ""),
         }
         for defn in CATALOG
     ]
@@ -173,6 +178,33 @@ async def oauth_callback(name: str, code: str | None = None, error: str | None =
         "<p>You can close this tab.</p>"
         "<script>window.close()</script>"
     )
+
+
+@router.post("/connectors/{name}/connect")
+async def connect_remote_connector(name: str, req: RemoteConnectRequest):
+    """Connect a catalog remote connector by SSE URL, with an optional bearer token."""
+    defn = CATALOG_BY_NAME.get(name)
+    if not defn:
+        raise HTTPException(status_code=404, detail=f"Unknown connector '{name}'")
+    if defn["type"] != "remote":
+        raise HTTPException(status_code=400, detail=f"'{name}' is not a remote connector")
+
+    url = defn.get("url", "")
+    if not url:
+        raise HTTPException(status_code=400, detail=f"Connector '{name}' has no URL configured")
+
+    headers: dict[str, str] = {}
+    if req.token:
+        headers["Authorization"] = f"Bearer {req.token}"
+
+    try:
+        result = await mcp_manager.connect_server(name, {"url": url, "headers": headers})
+        invalidate_graph()
+        log.info("Remote connector %s connected via SSE", name)
+        return result
+    except Exception as exc:
+        log.warning("Remote MCP connect failed for %s: %s", name, exc)
+        raise HTTPException(status_code=500, detail=str(exc))
 
 
 @router.delete("/connectors/{name}")
