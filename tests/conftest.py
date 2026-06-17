@@ -1,3 +1,4 @@
+import sys
 import pytest
 import pytest_asyncio
 
@@ -14,3 +15,6 @@ async def tmp_db(tmp_path):
     await init_db()
     yield db_file
     db_module.DB_PATH = original
+    # Clear cached modules so next test gets fresh import with new DB_PATH
+    sys.modules.pop("server.connectors.custom_store", None)
+    sys.modules.pop("server.connectors.store", None)
