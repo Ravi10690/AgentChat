@@ -33,11 +33,28 @@ CREATE TABLE IF NOT EXISTS connector_tokens (
 )
 """
 
+_CREATE_CUSTOM_CONNECTORS = """
+CREATE TABLE IF NOT EXISTS custom_connectors (
+    name          TEXT PRIMARY KEY,
+    label         TEXT NOT NULL,
+    description   TEXT NOT NULL DEFAULT '',
+    mcp_url       TEXT NOT NULL,
+    transport     TEXT NOT NULL DEFAULT 'http',
+    auth_url      TEXT NOT NULL,
+    token_url     TEXT NOT NULL,
+    client_id     TEXT NOT NULL,
+    client_secret TEXT NOT NULL DEFAULT '',
+    scopes        TEXT NOT NULL DEFAULT '',
+    created_at    REAL NOT NULL
+)
+"""
+
 
 async def init_db() -> None:
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute(_CREATE_CONVERSATIONS)
         await db.execute(_CREATE_CONNECTOR_TOKENS)
+        await db.execute(_CREATE_CUSTOM_CONNECTORS)
         # Migrate pre-existing DBs that lack the needs_reauth column
         try:
             await db.execute(
