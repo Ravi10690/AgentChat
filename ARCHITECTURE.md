@@ -27,17 +27,24 @@ agent-chatbot/
 ├── server/                   # FastAPI backend
 │   ├── __init__.py
 │   ├── main.py               # FastAPI app, CORS, lifespan, static serving
-│   ├── database.py           # SQLite conversation metadata + connector_tokens (aiosqlite)
-│   ├── graph_manager.py      # LLM + LangGraph singletons
-│   ├── llm_factory.py        # create_llm() — builds LLM from env vars
-│   ├── models.py             # Pydantic request/response models
-│   ├── chat.py               # SSE streaming: /conversations/{id}/message + /resume
-│   ├── conversations.py      # Conversation CRUD + message history + token ops
-│   ├── mcp_api.py            # MCP add/remove/list endpoints
-│   ├── tools_api.py          # Tools listing endpoint
-│   ├── connector_catalog.py  # Static catalog of all available connectors (5 entries)
-│   ├── connector_store.py    # OAuth token CRUD + Google token refresh (aiosqlite)
-│   └── connectors_api.py     # Connectors list/auth/callback/disconnect endpoints
+│   ├── api/                  # API route modules
+│   │   ├── chat.py           # SSE streaming: /conversations/{id}/message + /resume
+│   │   ├── conversations.py  # Conversation CRUD + message history + token ops
+│   │   ├── connectors.py     # Connectors list/auth/callback/disconnect + custom connector generalization
+│   │   ├── custom_connectors.py  # Helper: slugify, OAuth URL gen, create/callback logic for custom connectors
+│   │   ├── mcp.py            # MCP add/remove/list endpoints
+│   │   ├── models.py         # Pydantic request/response models
+│   │   └── tools.py          # Tools listing endpoint
+│   ├── core/                 # Core utilities
+│   │   ├── database.py       # SQLite: conversations + connector_tokens + custom_connectors table (aiosqlite)
+│   │   ├── graph_manager.py  # LLM + LangGraph singletons
+│   │   └── llm_factory.py    # create_llm() — builds LLM from env vars
+│   └── connectors/           # Connector modules
+│       ├── catalog.py        # Static catalog of built-in connectors (OAuth, npm, remote)
+│       ├── oauth.py          # Generic OAuth2 + PKCE helpers (no provider constants)
+│       ├── discovery.py      # OAuth metadata discovery + RFC 7591 Dynamic Client Registration
+│       ├── custom_store.py   # CRUD for custom_connectors table
+│       └── store.py          # OAuth token CRUD + endpoint-driven token refresh
 │
 ├── frontend/                 # React 18 + Vite + Tailwind CSS UI
 │   ├── package.json
@@ -67,7 +74,9 @@ agent-chatbot/
 │           ├── SlashCommandMenu.tsx # Slash command popup (filtered list + keyboard nav)
 │           ├── ToolCallCard.tsx    # Inline tool-use step (running → done/error, expandable)
 │           ├── ToolApprovalCard.tsx # Approve / Approve+Remember / Deny
-│           ├── ConnectorsTab.tsx   # Connector catalog UI (OAuth + npm cards with status)
+│           ├── ConnectorsTab.tsx   # Thin connector catalog list (refactored: uses ConnectorCard)
+│           ├── ConnectorCard.tsx   # Per-connector card (OAuth + npm + remote + custom)
+│           ├── AddCustomConnector.tsx  # Form for custom OAuth connector (hybrid: auto-discovery + manual fallback)
 │           └── SettingsModal.tsx   # Unified settings modal: General, Models, Connectors, MCP, Tools, Permissions
 │
 ├── agent/                    # Core agent logic — no UI dependency
@@ -271,17 +280,21 @@ Replace with `SqliteSaver` for persistence across restarts.
 | Module | Single Responsibility | Key Exports |
 |---|---|---|
 | `server/main.py` | FastAPI app entry point | `app` |
-| `server/database.py` | SQLite conversation metadata | `init_db()`, `get_db()` |
-| `server/llm_factory.py` | LLM construction from env vars | `create_llm()` |
-| `server/graph_manager.py` | LLM + graph singletons | `get_graph()`, `get_llm()`, `invalidate_graph()` |
-| `server/models.py` | Pydantic request/response models | various models |
-| `server/chat.py` | SSE streaming endpoints | `/message`, `/resume` |
-| `server/conversations.py` | Conversation CRUD + tokens | CRUD endpoints |
-| `server/mcp_api.py` | MCP server management | add/remove/list |
-| `server/tools_api.py` | Tools listing | `GET /api/tools` |
-| `server/connector_catalog.py` | Static connector definitions (oauth/npm/remote) | `CATALOG`, `CATALOG_BY_NAME` |
-| `server/connector_store.py` | OAuth token CRUD + refresh | `save_tokens()`, `get_tokens()`, `refresh_if_needed()` |
-| `server/connectors_api.py` | Connector list/auth/callback/disconnect | `/connectors/*` endpoints |
+| `server/core/database.py` | SQLite metadata: conversations + connector_tokens + custom_connectors | `init_db()`, conversation/custom_connector CRUD |
+| `server/core/llm_factory.py` | LLM construction from env vars | `create_llm()` |
+| `server/core/graph_manager.py` | LLM + graph singletons | `get_graph()`, `get_llm()`, `invalidate_graph()` |
+| `server/api/models.py` | Pydantic request/response models | various models |
+| `server/api/chat.py` | SSE streaming endpoints | `/message`, `/resume` |
+| `server/api/conversations.py` | Conversation CRUD + tokens | CRUD endpoints |
+| `server/api/mcp.py` | MCP server management | add/remove/list |
+| `server/api/tools.py` | Tools listing | `GET /api/tools` |
+| `server/connectors/catalog.py` | Static connector definitions (oauth/npm/remote) | `CATALOG`, `CATALOG_BY_NAME` |
+| `server/connectors/oauth.py` | Generic OAuth2 + PKCE helpers | `make_pkce()`, `build_auth_url()`, `exchange_code()`, `refresh_access_token()` |
+| `server/connectors/discovery.py` | OAuth metadata discovery + RFC 7591 Dynamic Client Registration | `discover_oauth()`, `register_client()` |
+| `server/connectors/custom_store.py` | CRUD for custom_connectors table | `create_custom()`, `get_custom()`, `list_custom()`, `delete_custom()` |
+| `server/connectors/store.py` | OAuth token CRUD + endpoint-driven refresh | `save_tokens()`, `get_tokens()`, `refresh_if_needed()` |
+| `server/api/connectors.py` | Connector list/auth/callback/disconnect (catalog + custom) | `/connectors/*` endpoints (generalized) |
+| `server/api/custom_connectors.py` | Helper: custom connector logic (not a router) | `slugify()`, `make_pkce_auth_url()`, `create_custom_connector()`, `custom_oauth_callback()` |
 | `agent/graph.py` | LangGraph graph definition | `build_graph()`, `mcp_manager`, `SYSTEM_PROMPT` |
 | `agent/state.py` | Graph state schema | `AgentState` |
 | `agent/tokens.py` | Token counting + compaction | `count_tokens()`, `compact_messages()`, `token_stats()` |
@@ -326,6 +339,20 @@ Replace with `SqliteSaver` for persistence across restarts.
 
 ---
 
+## Database Schema
+
+### Tables
+
+| Table | Purpose | Key Columns |
+|---|---|---|
+| `conversations` | Chat history metadata | `id` (PK), `title`, `created_at`, `updated_at` |
+| `connector_tokens` | OAuth tokens for catalog + custom connectors | `name` (PK), `provider`, `access_token`, `refresh_token`, `expires_at`, `scopes`, `needs_reauth` |
+| `custom_connectors` | Custom OAuth connector definitions | `name` (PK), `label`, `description`, `mcp_url`, `transport`, `auth_url`, `token_url`, `client_id`, `client_secret`, `scopes`, `created_at` |
+
+**Note:** LangGraph message history (checkpoints, writes) is persisted separately by AsyncSqliteSaver in the same `chatbot.db` file.
+
+---
+
 ## REST API Endpoints (FastAPI)
 
 | Method | Path | Purpose |
@@ -347,11 +374,13 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `GET` | `/api/tools` | List all available tools |
 | `GET` | `/api/models` | Get the persisted provider/model catalogue (or defaults) |
 | `PUT` | `/api/models` | Replace + persist the full provider/model catalogue |
-| `GET` | `/api/connectors` | List connector catalog + live status |
-| `GET` | `/api/connectors/{name}/auth` | Get OAuth URL to open in browser |
-| `GET` | `/api/connectors/{name}/callback` | OAuth callback (called by Google) |
+| `GET` | `/api/connectors` | List connector catalog + live status (includes custom connectors with `is_custom:true`) |
+| `POST` | `/api/connectors/custom` | Create a custom OAuth connector (hybrid: auto-discovery → manual fields → needs_manual flag) |
+| `GET` | `/api/connectors/custom/{name}/auth` | Get PKCE authorization URL for a custom connector |
+| `GET` | `/api/connectors/{name}/auth` | Get OAuth URL (works for both catalog + custom connectors) |
+| `GET` | `/api/connectors/{name}/callback` | OAuth callback (endpoint-driven, handles both catalog + custom) |
 | `POST` | `/api/connectors/{name}/connect` | Connect a catalog remote connector (SSE) with optional bearer token |
-| `DELETE` | `/api/connectors/{name}` | Disconnect connector + remove tokens |
+| `DELETE` | `/api/connectors/{name}` | Disconnect connector + remove tokens (works for both catalog + custom) |
 
 ---
 
@@ -388,14 +417,21 @@ in `mcp_config.json` automatically.
 | File | Lines |
 |---|---|
 | `server/main.py` | ~80 |
-| `server/database.py` | ~60 |
-| `server/llm_factory.py` | 46 |
-| `server/graph_manager.py` | 42 |
-| `server/models.py` | ~40 |
-| `server/chat.py` | ~120 |
-| `server/conversations.py` | ~150 |
-| `server/mcp_api.py` | ~60 |
-| `server/tools_api.py` | ~30 |
+| `server/core/database.py` | 126 |
+| `server/core/llm_factory.py` | 46 |
+| `server/core/graph_manager.py` | 42 |
+| `server/api/models.py` | ~40 |
+| `server/api/chat.py` | ~120 |
+| `server/api/conversations.py` | ~150 |
+| `server/api/connectors.py` | 255 |
+| `server/api/custom_connectors.py` | 143 |
+| `server/api/mcp.py` | ~30 |
+| `server/api/tools.py` | ~30 |
+| `server/connectors/catalog.py` | 90 |
+| `server/connectors/oauth.py` | 86 |
+| `server/connectors/discovery.py` | 86 |
+| `server/connectors/custom_store.py` | 57 |
+| `server/connectors/store.py` | 131 |
 | `agent/graph.py` | 240 |
 | `agent/state.py` | 21 |
 | `agent/tokens.py` | 203 |
@@ -404,10 +440,9 @@ in `mcp_config.json` automatically.
 | `agent/tools/web_search.py` | 68 |
 | `agent/mcp/connector.py` | 209 |
 | `agent/mcp/skill_writer.py` | 149 |
-| `server/connector_catalog.py` | ~75 |
-| `server/connector_store.py` | ~90 |
-| `server/connectors_api.py` | ~130 |
-| `frontend/src/components/ConnectorsTab.tsx` | ~185 |
+| `frontend/src/components/ConnectorsTab.tsx` | 36 |
+| `frontend/src/components/ConnectorCard.tsx` | 266 |
+| `frontend/src/components/AddCustomConnector.tsx` | 92 |
 | `frontend/src/components/InputBar.tsx` | 180 |
 | `frontend/src/components/Message.tsx` | 159 |
 | `frontend/src/components/Sidebar.tsx` | 238 |
@@ -423,6 +458,39 @@ in `mcp_config.json` automatically.
 | `mcp_servers/gmail/tools_labels.py` | 28 |
 
 All files are under the **300-line limit**.
+
+---
+
+## Custom OAuth MCP Connector Feature
+
+The chatbot now supports **user-defined custom OAuth connectors** for any MCP server, with automatic metadata discovery and PKCE-protected authentication.
+
+### Components
+
+1. **Backend discovery** (`server/connectors/discovery.py`): Probes `.well-known/oauth-protected-resource` and `.well-known/oauth-authorization-server` for OAuth metadata; falls back to manual form if unavailable.
+
+2. **OAuth helpers** (`server/connectors/oauth.py`): Generic PKCE + OAuth2 flow (no provider hardcoding). Handles authorization URL generation, code exchange, and token refresh.
+
+3. **Endpoints** (`server/api/connectors.py` + `server/api/custom_connectors.py`):
+   - `POST /api/connectors/custom` — Create custom connector (hybrid: auto-discovery → manual form).
+   - `GET /api/connectors/custom/{name}/auth` — PKCE authorization URL.
+   - `GET /api/connectors` — Now includes `is_custom:true` entries for custom connectors.
+   - `DELETE /api/connectors/{name}` — Works for both catalog and custom connectors.
+
+4. **Frontend** (`frontend/src/components/AddCustomConnector.tsx` + `frontend/src/components/ConnectorCard.tsx`): Hybrid form (auto-discovery with manual OAuth field fallback); per-connector card UI.
+
+5. **Token refresh** (`server/connectors/store.py`): Endpoint-driven `refresh_if_needed(name, token_url, ...)` — no longer Google-only, works with any OAuth provider and custom connectors.
+
+6. **PKCE** — Always enabled for custom connectors (S256 challenge method).
+
+### Database
+
+The `custom_connectors` table stores:
+- OAuth metadata (auth_url, token_url, client_id, client_secret)
+- MCP metadata (mcp_url, transport, scopes)
+- User-facing info (name, label, description, created_at)
+
+Tokens for custom connectors live in the existing `connector_tokens` table (keyed by name).
 
 ---
 
