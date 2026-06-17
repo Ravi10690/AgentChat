@@ -102,6 +102,12 @@ export const api = {
   connectors: {
     list: ()                => get<Connector[]>('/connectors'),
     authUrl: (name: string) => get<{ auth_url: string }>(`/connectors/${name}/auth`),
+    customAuthUrl: (name: string) => get<{ auth_url: string }>(`/connectors/custom/${name}/auth`),
+    addCustom: (body: {
+      label: string; mcp_url: string; description?: string; transport?: string;
+      auth_url?: string; token_url?: string; client_id?: string;
+      client_secret?: string; scopes?: string;
+    }) => post<{ needs_manual?: boolean; name: string; type?: string }>('/connectors/custom', body),
     connect: (name: string, token: string) =>
       post(`/connectors/${name}/connect`, { token }),
     disconnect: (name: string) => del<{ ok: boolean }>(`/connectors/${name}`),

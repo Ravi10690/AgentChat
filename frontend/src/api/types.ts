@@ -77,7 +77,7 @@ export interface Connector {
   name: string
   label: string
   description: string
-  type: 'oauth' | 'npm' | 'remote'
+  type: 'oauth' | 'npm' | 'remote' | 'custom'
   status: 'not_connected' | 'connected' | 'connecting' | 'error' | 'setup_required' | 'needs_reauth'
   tool_count: number
   missing_env_keys: string[]
@@ -85,5 +85,6 @@ export interface Connector {
   default_args: string[]
   env_keys: string[]
   url: string
+  is_custom?: boolean
   error?: string
 }
