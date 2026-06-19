@@ -22,16 +22,16 @@ export function SlashCommandMenu({ selectedIndex, commands, onSelect }: Props) {
           className={`w-full flex items-center justify-between px-3 py-2 text-left text-sm transition-colors border-l-2 ${
             i === clampedIndex
               ? 'bg-amber/[0.1] border-l-amber text-amber'
-              : 'border-l-transparent text-white/80 hover:bg-white/[0.04]'
+              : 'border-l-transparent text-fg/80 hover:bg-fg/[0.04]'
           }`}
         >
           <span className="font-medium font-mono text-[12.5px]">
-            <span className={i === clampedIndex ? 'text-amber/70' : 'text-white/30'}>/</span>{cmd.name}
+            <span className={i === clampedIndex ? 'text-amber/70' : 'text-fg/30'}>/</span>{cmd.name}
           </span>
-          <span className="text-white/40 text-[11px] font-mono truncate ml-3">{cmd.description}</span>
+          <span className="text-fg/40 text-[11px] font-mono truncate ml-3">{cmd.description}</span>
         </button>
       ))}
-      <div className="px-3 py-1.5 font-mono text-white/25 text-[10px] tracking-wide border-t border-deck-line">
+      <div className="px-3 py-1.5 font-mono text-fg/25 text-[10px] tracking-wide border-t border-deck-line">
         <span className="text-amber/50">↑↓</span> navigate · <span className="text-amber/50">⏎</span> select · <span className="text-amber/50">esc</span> cancel
       </div>
     </div>

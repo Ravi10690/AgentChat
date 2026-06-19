@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useStore } from '../store/store'
 import { api } from '../api/client'
 import { Message } from './Message'
@@ -20,12 +20,17 @@ export function ChatArea({ convId }: Props) {
   const setMessages = useStore((s) => s.setMessages)
   const pendingApproval = useStore((s) => s.pendingApproval)
   const bottomRef = useRef<HTMLDivElement>(null)
+  const [loading, setLoading] = useState(false)
 
   /* Load messages when conversation changes */
   useEffect(() => {
+    let active = true
+    setLoading(true)
     api.conversations.messages(convId)
-      .then((msgs) => setMessages(convId, msgs))
+      .then((msgs) => { if (active) setMessages(convId, msgs) })
       .catch(console.error)
+      .finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [convId, setMessages])
 
   /* Auto-scroll to bottom on new content */
@@ -40,10 +45,20 @@ export function ChatArea({ convId }: Props) {
 
       {/* Message list */}
       <div className="flex-1 overflow-y-auto">
-        {messages.length === 0 ? (
+        {loading && messages.length === 0 ? (
+          <div className="max-w-3xl mx-auto w-full pt-6 pb-4 px-4 space-y-6 animate-pulse">
+            <div className="flex justify-end"><div className="h-12 w-2/5 rounded-l-lg bg-amber/[0.06] border border-amber/10" /></div>
+            <div className="space-y-2">
+              <div className="h-3 w-24 bg-fg/[0.06] rounded" />
+              <div className="h-3 w-11/12 bg-fg/[0.05] rounded" />
+              <div className="h-3 w-4/5 bg-fg/[0.05] rounded" />
+              <div className="h-3 w-3/5 bg-fg/[0.05] rounded" />
+            </div>
+          </div>
+        ) : messages.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-full gap-2">
             <span className="led bg-amber/60 text-amber animate-led" />
-            <p className="font-mono text-white/25 text-[12px] tracking-wider">
+            <p className="font-mono text-fg/25 text-[12px] tracking-wider">
               <span className="text-amber/60">❯</span> awaiting transmission…
             </p>
           </div>

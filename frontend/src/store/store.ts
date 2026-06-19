@@ -74,7 +74,18 @@ interface ChatStore {
   setShowSettings: (v: boolean) => void
   setSettingsTab: (t: SettingsTab) => void
   openSettings: (tab?: SettingsTab) => void
+
+  // ── Mobile sidebar drawer ───────────────────────────────────────────────────
+  sidebarOpen: boolean
+  setSidebarOpen: (v: boolean) => void
+
+  // ── Theme ─────────────────────────────────────────────────────────────────
+  theme: 'dark' | 'light'
+  setTheme: (t: 'dark' | 'light') => void
 }
+
+const STORED_THEME: 'dark' | 'light' =
+  (typeof localStorage !== 'undefined' && localStorage.getItem('theme') === 'light') ? 'light' : 'dark'
 
 export const useStore = create<ChatStore>((set) => ({
   // Conversations
@@ -186,4 +197,15 @@ export const useStore = create<ChatStore>((set) => ({
   setShowSettings: (v) => set({ showSettings: v }),
   setSettingsTab: (t) => set({ settingsTab: t }),
   openSettings: (tab = 'general') => set({ showSettings: true, settingsTab: tab }),
+
+  // Mobile sidebar drawer
+  sidebarOpen: false,
+  setSidebarOpen: (v) => set({ sidebarOpen: v }),
+
+  // Theme
+  theme: STORED_THEME,
+  setTheme: (t) => {
+    try { localStorage.setItem('theme', t) } catch { /* ignore */ }
+    set({ theme: t })
+  },
 }))

@@ -40,10 +40,10 @@ export function ToolCallCard({ part }: Props) {
   const borderCls = isError ? 'border-alert/25' : isRunning ? 'border-cyan/25' : 'border-deck-line'
 
   return (
-    <div className={`my-2 border ${borderCls} bg-white/[0.02] text-[13px] overflow-hidden font-mono`}>
+    <div className={`my-2 border ${borderCls} bg-fg/[0.02] text-[13px] overflow-hidden font-mono`}>
       {/* ── Header row ─────────────────────────────────────────────────────── */}
       <button
-        className="flex items-center gap-2.5 w-full px-3 py-2 text-left hover:bg-white/[0.03] transition-colors disabled:cursor-default"
+        className="flex items-center gap-2.5 w-full px-3 py-2 text-left hover:bg-fg/[0.03] transition-colors disabled:cursor-default"
         onClick={() => !isRunning && setOpen((o) => !o)}
         disabled={isRunning}
       >
@@ -51,9 +51,9 @@ export function ToolCallCard({ part }: Props) {
         <span className={`led ${led} ${isRunning ? 'animate-led' : ''}`} />
 
         {/* TOOL marker + name */}
-        <span className="text-white/25 text-[10px] tracking-widest shrink-0">TOOL</span>
+        <span className="text-fg/25 text-[10px] tracking-widest shrink-0">TOOL</span>
         <span className={`flex-1 truncate text-[12.5px] ${
-          isRunning ? 'text-cyan/90' : isError ? 'text-alert/90' : 'text-white/65'
+          isRunning ? 'text-cyan/90' : isError ? 'text-alert/90' : 'text-fg/65'
         }`}>
           {part.name}
         </span>
@@ -66,7 +66,7 @@ export function ToolCallCard({ part }: Props) {
             <span className={`text-[10px] tracking-wider ${isError ? 'text-alert/70' : 'text-live/70'}`}>
               {isError ? 'FAIL' : 'OK'}
             </span>
-            <span className="text-white/25 shrink-0">
+            <span className="text-fg/25 shrink-0">
               {open ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
             </span>
           </>
@@ -79,7 +79,7 @@ export function ToolCallCard({ part }: Props) {
           {part.input && Object.keys(part.input).length > 0 && (
             <div>
               <div className="text-amber/60 text-[10px] uppercase tracking-[0.2em] mb-1.5">→ input</div>
-              <pre className="text-white/65 text-[12px] whitespace-pre-wrap break-words max-h-48 overflow-auto leading-relaxed">
+              <pre className="text-fg/65 text-[12px] whitespace-pre-wrap break-words max-h-48 overflow-auto leading-relaxed">
                 {JSON.stringify(part.input, null, 2)}
               </pre>
             </div>
@@ -93,7 +93,7 @@ export function ToolCallCard({ part }: Props) {
                 {isError ? '✕ error' : '← output'}
               </div>
               <pre className={`text-[12px] whitespace-pre-wrap break-words max-h-64 overflow-auto leading-relaxed ${
-                isError ? 'text-alert/80' : 'text-white/65'
+                isError ? 'text-alert/80' : 'text-fg/65'
               }`}>
                 {part.output}
               </pre>

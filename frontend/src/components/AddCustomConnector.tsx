@@ -42,7 +42,7 @@ export function AddCustomConnector({ onAdded }: { onAdded: () => void }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="flex items-center gap-1.5 w-full justify-center py-2 rounded-xl border border-dashed border-white/[0.12] hover:border-white/25 text-white/50 hover:text-white/80 text-xs font-medium transition-colors"
+        className="flex items-center gap-1.5 w-full justify-center py-2 rounded-xl border border-dashed border-fg/[0.12] hover:border-fg/25 text-fg/50 hover:text-fg/80 text-xs font-medium transition-colors"
       >
         <Plus size={13} /> Add custom connector
       </button>
@@ -50,10 +50,10 @@ export function AddCustomConnector({ onAdded }: { onAdded: () => void }) {
   }
 
   return (
-    <div className="rounded-xl border border-white/[0.1] bg-white/[0.03] p-4 space-y-2">
+    <div className="rounded-xl border border-fg/[0.1] bg-fg/[0.03] p-4 space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-white/85 text-sm font-medium">Add custom MCP connector</span>
-        <button onClick={reset} className="text-white/40 hover:text-white/70"><X size={14} /></button>
+        <span className="text-fg/85 text-sm font-medium">Add custom MCP connector</span>
+        <button onClick={reset} className="text-fg/40 hover:text-fg/70"><X size={14} /></button>
       </div>
       <input className="input-field" placeholder="Name (e.g. Linear)"
         value={label} onChange={(e) => setLabel(e.target.value)} />
@@ -61,8 +61,8 @@ export function AddCustomConnector({ onAdded }: { onAdded: () => void }) {
         value={mcpUrl} onChange={(e) => setMcpUrl(e.target.value)} />
 
       {showManual && (
-        <div className="space-y-2 border-t border-white/[0.07] pt-2">
-          <p className="text-white/40 text-xs">Manual OAuth configuration</p>
+        <div className="space-y-2 border-t border-fg/[0.07] pt-2">
+          <p className="text-fg/40 text-xs">Manual OAuth configuration</p>
           <input className="input-field" placeholder="Authorization URL"
             value={manual.auth_url} onChange={(e) => setManual({ ...manual, auth_url: e.target.value })} />
           <input className="input-field" placeholder="Token URL"
@@ -79,11 +79,11 @@ export function AddCustomConnector({ onAdded }: { onAdded: () => void }) {
       {error && <p className="text-amber-400/80 text-xs">{error}</p>}
       <div className="flex gap-2 pt-1">
         <button onClick={submit} disabled={busy || !label || !mcpUrl}
-          className="flex-1 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-medium transition-colors disabled:opacity-50">
+          className="flex-1 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-fg text-xs font-medium transition-colors disabled:opacity-50">
           {busy ? 'Adding…' : showManual ? 'Save & continue' : 'Add'}
         </button>
         <button onClick={reset}
-          className="py-1.5 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-white/55 text-xs transition-colors">
+          className="py-1.5 px-3 rounded-lg bg-fg/[0.06] hover:bg-fg/[0.1] text-fg/55 text-xs transition-colors">
           Cancel
         </button>
       </div>

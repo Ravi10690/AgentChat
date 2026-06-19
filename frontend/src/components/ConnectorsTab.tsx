@@ -20,7 +20,7 @@ export function ConnectorsTab() {
 
   return (
     <div className="p-5 space-y-3">
-      <p className="text-white/40 text-sm leading-relaxed">
+      <p className="text-fg/40 text-sm leading-relaxed">
         Connect services to give the agent access to your data and tools.
       </p>
       {error && <p className="text-red-400 text-xs">{error}</p>}
@@ -29,7 +29,7 @@ export function ConnectorsTab() {
         <ConnectorCard key={c.name} connector={c} onRefresh={load} />
       ))}
       {connectors.length === 0 && !error && (
-        <p className="text-white/20 text-sm text-center py-4">Loading…</p>
+        <p className="text-fg/20 text-sm text-center py-4">Loading…</p>
       )}
     </div>
   )

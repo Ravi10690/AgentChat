@@ -109,8 +109,8 @@ export function ConnectorCard({
   const isReauth = connector.status === 'needs_reauth'
 
   return (
-    <div className={`rounded-xl border bg-white/[0.03] overflow-hidden transition-colors ${
-      isConnected ? 'border-emerald-500/30' : isReauth ? 'border-amber-500/40' : 'border-white/[0.08]'
+    <div className={`rounded-xl border bg-fg/[0.03] overflow-hidden transition-colors ${
+      isConnected ? 'border-emerald-500/30' : isReauth ? 'border-amber-500/40' : 'border-fg/[0.08]'
     }`}>
       <div className="flex items-center gap-3 px-4 py-3">
         <span className="shrink-0">
@@ -118,13 +118,13 @@ export function ConnectorCard({
           {isConnecting && <Loader2 size={15} className="text-blue-400 animate-spin" />}
           {(connector.status === 'error' || isReauth) && <AlertCircle size={15} className="text-amber-400" />}
           {(connector.status === 'not_connected' || isSetupRequired) && (
-            <Plug size={15} className="text-white/20" />
+            <Plug size={15} className="text-fg/20" />
           )}
         </span>
 
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2">
-            <span className="text-white/85 text-sm font-medium">{connector.label}</span>
+            <span className="text-fg/85 text-sm font-medium">{connector.label}</span>
             {connector.type === 'oauth' && (
               <span className="text-[10px] text-blue-400/70 bg-blue-400/10 px-1.5 py-0.5 rounded-full">OAuth</span>
             )}
@@ -141,7 +141,7 @@ export function ConnectorCard({
               <span className="text-[10px] text-amber-400/90 bg-amber-400/15 px-1.5 py-0.5 rounded-full">Reconnect needed</span>
             )}
           </div>
-          <div className="text-white/35 text-xs mt-0.5 truncate">{connector.description}</div>
+          <div className="text-fg/35 text-xs mt-0.5 truncate">{connector.description}</div>
           {isReauth && (
             <div className="text-amber-400/70 text-xs mt-0.5">Authorization expired or revoked — reconnect to continue.</div>
           )}
@@ -154,7 +154,7 @@ export function ConnectorCard({
           <button
             onClick={disconnect}
             disabled={busy}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/[0.06] hover:bg-red-500/20 hover:text-red-400 text-white/50 text-xs transition-colors disabled:opacity-40"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-fg/[0.06] hover:bg-red-500/20 hover:text-red-400 text-fg/50 text-xs transition-colors disabled:opacity-40"
           >
             <Unplug size={12} />
             Disconnect
@@ -188,7 +188,7 @@ export function ConnectorCard({
       </div>
 
       {showForm && connector.type === 'npm' && !isConnected && (
-        <div className="border-t border-white/[0.07] px-4 pb-4 pt-3 space-y-2">
+        <div className="border-t border-fg/[0.07] px-4 pb-4 pt-3 space-y-2">
           {connector.env_keys.map((key) => (
             <input
               key={key}
@@ -204,13 +204,13 @@ export function ConnectorCard({
             <button
               onClick={connectNpm}
               disabled={busy}
-              className="flex-1 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-medium transition-colors disabled:opacity-50"
+              className="flex-1 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-fg text-xs font-medium transition-colors disabled:opacity-50"
             >
               {busy ? 'Connecting…' : 'Connect'}
             </button>
             <button
               onClick={() => { setShowForm(false); setCardError('') }}
-              className="py-1.5 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-white/55 text-xs transition-colors"
+              className="py-1.5 px-3 rounded-lg bg-fg/[0.06] hover:bg-fg/[0.1] text-fg/55 text-xs transition-colors"
             >
               Cancel
             </button>
@@ -219,8 +219,8 @@ export function ConnectorCard({
       )}
 
       {showForm && connector.type === 'remote' && !isConnected && (
-        <div className="border-t border-white/[0.07] px-4 pb-4 pt-3 space-y-2">
-          <p className="text-white/30 text-xs font-mono truncate">{connector.url}</p>
+        <div className="border-t border-fg/[0.07] px-4 pb-4 pt-3 space-y-2">
+          <p className="text-fg/30 text-xs font-mono truncate">{connector.url}</p>
           <input
             className="input-field"
             placeholder="Bearer token (leave blank for public servers)"
@@ -233,13 +233,13 @@ export function ConnectorCard({
             <button
               onClick={connectRemote}
               disabled={busy}
-              className="flex-1 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-white text-xs font-medium transition-colors disabled:opacity-50"
+              className="flex-1 py-1.5 rounded-lg bg-accent hover:bg-accent/90 text-fg text-xs font-medium transition-colors disabled:opacity-50"
             >
               {busy ? 'Connecting…' : 'Connect'}
             </button>
             <button
               onClick={() => { setShowForm(false); setCardError('') }}
-              className="py-1.5 px-3 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-white/55 text-xs transition-colors"
+              className="py-1.5 px-3 rounded-lg bg-fg/[0.06] hover:bg-fg/[0.1] text-fg/55 text-xs transition-colors"
             >
               Cancel
             </button>
@@ -248,13 +248,13 @@ export function ConnectorCard({
       )}
 
       {cardError && !showForm && (
-        <div className="border-t border-white/[0.07] px-4 py-2">
+        <div className="border-t border-fg/[0.07] px-4 py-2">
           <p className="text-red-400 text-xs">{cardError}</p>
         </div>
       )}
 
       {isSetupRequired && (
-        <div className="border-t border-white/[0.07] px-4 py-2">
+        <div className="border-t border-fg/[0.07] px-4 py-2">
           <p className="text-amber-400/60 text-xs">
             Add to <code className="font-mono">.env</code>:{' '}
             {connector.missing_env_keys.join(', ')}

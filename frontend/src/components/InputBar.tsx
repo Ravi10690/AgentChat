@@ -118,7 +118,7 @@ export function InputBar({ convId }: Props) {
           className={`flex flex-col bg-deck-panel border transition-all duration-150 ${
             disabled
               ? 'border-deck-line opacity-75'
-              : 'border-white/12 hover:border-amber/30 focus-within:border-amber/55 focus-within:shadow-glow-amber'
+              : 'border-fg/12 hover:border-amber/30 focus-within:border-amber/55 focus-within:shadow-glow-amber'
           }`}
         >
           {/* Prompt row */}
@@ -136,7 +136,7 @@ export function InputBar({ convId }: Props) {
               disabled={disabled}
               placeholder={placeholder}
               rows={1}
-              className="w-full bg-transparent text-white text-[15px] placeholder-white/40 resize-none outline-none leading-relaxed px-2.5 pt-3.5 pb-2 min-h-[52px] max-h-[220px] overflow-y-auto"
+              className="w-full bg-transparent text-fg text-[15px] placeholder-fg/40 resize-none outline-none leading-relaxed px-2.5 pt-3.5 pb-2 min-h-[52px] max-h-[220px] overflow-y-auto"
             />
           </div>
 
@@ -157,7 +157,7 @@ export function InputBar({ convId }: Props) {
                   ? 'bg-alert/15 text-alert hover:bg-alert/25 cursor-pointer'
                   : canSend
                   ? 'bg-amber text-black hover:bg-amber/90 shadow-glow-amber'
-                  : 'bg-white/[0.06] text-white/25 cursor-not-allowed'
+                  : 'bg-fg/[0.06] text-fg/25 cursor-not-allowed'
               }`}
             >
               {isStreaming ? (
@@ -174,7 +174,7 @@ export function InputBar({ convId }: Props) {
         </div>
       </div>
 
-      <p className="text-center font-mono text-white/40 text-[10px] tracking-wide mt-2 select-none">
+      <p className="text-center font-mono text-fg/40 text-[10px] tracking-wide mt-2 select-none">
         agent may err · verify critical output · <span className="text-amber/40">enter</span> to transmit · <span className="text-amber/40">/</span> for commands
       </p>
     </div>

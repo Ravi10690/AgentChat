@@ -70,7 +70,8 @@ agent-chatbot/
 │           ├── ChatArea.tsx        # Message list + scroll + tool approval
 │           ├── ChatHeader.tsx      # Title + token % + quick-access settings buttons
 │           ├── Message.tsx         # User/assistant/system bubbles; edit (user) + regenerate (assistant) actions
-│           ├── Markdown.tsx        # GFM markdown renderer (react-markdown + remark-gfm + rehype-highlight), Command-Deck themed
+│           ├── Markdown.tsx        # GFM markdown renderer (react-markdown + remark-gfm + rehype-highlight), lazy-loaded; code blocks stay dark
+│           ├── CopyButton.tsx      # Clipboard copy with copied-state flash (messages + code blocks)
 │           ├── InputBar.tsx        # Textarea + send button + slash command popup
 │           ├── SlashCommandMenu.tsx # Slash command popup (filtered list + keyboard nav)
 │           ├── ToolCallCard.tsx    # Inline tool-use step (running → done/error, expandable)
@@ -142,6 +143,13 @@ grotesk, amber phosphor with live-green/cyan telemetry.
 - **Tailwind gotcha:** never build class names dynamically (`bg-${x}`) — JIT purges
   them. Use full literal strings or a lookup map (see `ToolCallCard.tsx`).
 - Tokens live in `tailwind.config.js`; base classes/atmosphere in `src/index.css`.
+- **Theming:** surfaces and the foreground "ink" are CSS variables (`--c-*`, `--fg`)
+  that flip on `<html data-theme="light">`. Components use `text-fg`/`bg-fg`/`border-fg`
+  (not `text-white`) so they re-skin automatically. Theme is in the Zustand store
+  (persisted to `localStorage`), toggled in Settings → General, applied in `App.tsx`.
+- **Responsive:** the sidebar is a static rail on `md+` and an off-canvas drawer
+  (`sidebarOpen` store state) under `md`, with a backdrop + hamburger triggers
+  (ChatHeader / Standby).
 
 ---
 

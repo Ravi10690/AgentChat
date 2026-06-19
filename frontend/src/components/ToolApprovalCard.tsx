@@ -34,15 +34,15 @@ export function ToolApprovalCard() {
 
         {/* Tool name */}
         <div className="mb-2.5 flex items-center gap-2 font-mono text-[12px]">
-          <span className="text-white/30 tracking-wider">EXEC ❯</span>
+          <span className="text-fg/30 tracking-wider">EXEC ❯</span>
           <code className="text-amber bg-amber/10 border border-amber/20 px-2 py-0.5 rounded">{tool_name}</code>
         </div>
 
         {/* Args trace */}
         {Object.keys(tool_args).length > 0 && (
           <div className="mb-3.5">
-            <div className="font-mono text-white/30 text-[10px] uppercase tracking-[0.2em] mb-1.5">→ arguments</div>
-            <pre className="text-white/65 text-[12px] font-mono bg-void/50 border border-deck-line p-3 overflow-x-auto whitespace-pre-wrap max-h-40 leading-relaxed">
+            <div className="font-mono text-fg/30 text-[10px] uppercase tracking-[0.2em] mb-1.5">→ arguments</div>
+            <pre className="text-fg/65 text-[12px] font-mono bg-void/50 border border-deck-line p-3 overflow-x-auto whitespace-pre-wrap max-h-40 leading-relaxed">
               {JSON.stringify(tool_args, null, 2)}
             </pre>
           </div>

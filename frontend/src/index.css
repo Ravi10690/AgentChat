@@ -17,14 +17,36 @@
     --alert: #ff6157;
     --grid:  rgba(255, 255, 255, 0.022);
     --line:  rgba(255, 255, 255, 0.07);
+
+    /* Themeable foreground (RGB channels) + surfaces — dark is default. */
+    --fg: 255 255 255;
+    --c-void:   #08090b;
+    --c-rail:   #070809;
+    --c-canvas: #0b0d10;
+    --c-panel:  #0f1217;
+    --c-panel2: #141922;
+    --c-line:   rgba(255, 255, 255, 0.07);
+  }
+
+  /* Light theme — applied via <html data-theme="light"> */
+  :root[data-theme='light'] {
+    --grid: rgba(20, 24, 30, 0.03);
+    --line: rgba(20, 24, 30, 0.10);
+    --fg: 26 30 36;
+    --c-void:   #eef0f3;
+    --c-rail:   #e7e9ed;
+    --c-canvas: #f6f7f9;
+    --c-panel:  #ffffff;
+    --c-panel2: #eef1f5;
+    --c-line:   rgba(20, 24, 30, 0.12);
   }
 
   * { box-sizing: border-box; }
   html, body, #root { height: 100%; margin: 0; padding: 0; }
 
   body {
-    background: #08090b;
-    color: #e8ecf1;
+    background: var(--c-void);
+    color: rgb(var(--fg) / 0.9);
     font-family: 'Hanken Grotesk', system-ui, sans-serif;
     -webkit-font-smoothing: antialiased;
     font-size: 15px;
@@ -69,27 +91,27 @@
 @layer components {
   /* Section eyebrow — uppercase mono micro-label */
   .deck-label {
-    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-white/45 select-none;
+    @apply font-mono text-[10px] uppercase tracking-[0.22em] text-fg/45 select-none;
   }
 
   /* 32×32 icon button */
   .icon-btn {
     @apply flex items-center justify-center w-8 h-8 rounded-md
-           text-white/50 hover:text-amber hover:bg-amber/[0.08]
+           text-fg/50 hover:text-amber hover:bg-amber/[0.08]
            transition-all duration-150 cursor-pointer;
   }
 
   /* Form input */
   .input-field {
-    @apply w-full bg-white/[0.03] border border-white/10 rounded-md
-           px-3 py-2 text-white text-sm placeholder-white/25 font-mono
+    @apply w-full bg-fg/[0.03] border border-fg/10 rounded-md
+           px-3 py-2 text-fg text-sm placeholder-fg/25 font-mono
            outline-none focus:border-amber/40 focus:bg-amber/[0.03] transition-colors;
   }
 
   /* Settings modal sidebar tab */
   .settings-tab {
     @apply flex items-center gap-2.5 px-3 py-2 rounded-md text-[13px] font-mono
-           text-white/55 hover:text-white/90 hover:bg-white/[0.05]
+           text-fg/55 hover:text-fg/90 hover:bg-fg/[0.05]
            transition-all duration-150 cursor-pointer w-full text-left;
   }
   .settings-tab.active {
@@ -100,7 +122,7 @@
   /* Sidebar bottom nav button */
   .sidebar-nav-btn {
     @apply flex items-center gap-2.5 w-full px-3 py-2 rounded-md font-mono
-           text-white/55 hover:text-amber hover:bg-amber/[0.07]
+           text-fg/55 hover:text-amber hover:bg-amber/[0.07]
            text-[12px] tracking-tight transition-all duration-150 cursor-pointer;
   }
 

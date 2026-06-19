@@ -10,15 +10,19 @@ export default {
         mono: ['"JetBrains Mono"', '"Fira Code"', 'monospace'],
       },
       colors: {
-        /* ── Command Deck surfaces ─────────────────────────────── */
-        void:        '#08090b',   // deepest backdrop
-        'deck-rail': '#070809',   // sidebar
-        'deck-canvas': '#0b0d10', // chat area
-        'deck-panel':  '#0f1217', // cards / surfaces
-        'deck-panel2': '#141922', // elevated
-        'deck-line':   'rgba(255,255,255,0.07)',
+        /* ── Command Deck surfaces (themed via CSS vars; see index.css) ── */
+        void:          'var(--c-void)',    // deepest backdrop
+        'deck-rail':   'var(--c-rail)',    // sidebar
+        'deck-canvas': 'var(--c-canvas)',  // chat area
+        'deck-panel':  'var(--c-panel)',   // cards / surfaces
+        'deck-panel2': 'var(--c-panel2)',  // elevated
+        'deck-line':   'var(--c-line)',
 
-        /* ── Phosphor signal palette ───────────────────────────── */
+        /* Foreground "ink" — flips dark↔light with the theme. Replaces
+           literal `white`, so text/bg/border-fg utilities re-skin. */
+        fg: 'rgb(var(--fg) / <alpha-value>)',
+
+        /* ── Phosphor signal palette (theme-independent brand) ─── */
         amber: '#ffb454',   // primary / brand
         live:  '#43d17a',   // online / success
         cyan:  '#4fd1e0',   // running / info
@@ -26,11 +30,11 @@ export default {
         viol:  '#b48cff',   // remember / persistent
 
         /* ── Legacy aliases (kept so untouched files re-skin) ──── */
-        sidebar:   '#070809',
-        'chat-bg': '#0b0d10',
-        'input-bg': '#10141a',
-        'msg-user': '#161b22',
-        'modal-bg': '#0c0f13',
+        sidebar:   'var(--c-rail)',
+        'chat-bg': 'var(--c-canvas)',
+        'input-bg': 'var(--c-panel2)',
+        'msg-user': 'var(--c-panel2)',
+        'modal-bg': 'var(--c-panel)',
         accent:    '#ffb454',
       },
       boxShadow: {
