@@ -6,6 +6,7 @@ from typing import Optional
 import aiosqlite
 
 from ..core import database as _db
+from ..core.crypto import encrypt, decrypt
 
 _COLUMNS = (
     "name", "label", "description", "mcp_url", "transport",
@@ -13,8 +14,15 @@ _COLUMNS = (
 )
 
 
+def _decrypt_row(d: dict) -> dict:
+    if "client_secret" in d:
+        d["client_secret"] = decrypt(d["client_secret"])
+    return d
+
+
 async def save_custom_connector(defn: dict) -> None:
     """Upsert a custom connector definition (created_at set on first insert)."""
+    defn = {**defn, "client_secret": encrypt(defn.get("client_secret", ""))}
     values = [defn[c] for c in _COLUMNS] + [time.time()]
     placeholders = ", ".join("?" for _ in range(len(_COLUMNS) + 1))
     updates = ", ".join(f"{c} = excluded.{c}" for c in _COLUMNS if c != "name")
@@ -35,7 +43,7 @@ async def get_custom_connector(name: str) -> Optional[dict]:
             "SELECT * FROM custom_connectors WHERE name=?", (name,)
         ) as cur:
             row = await cur.fetchone()
-    return dict(row) if row else None
+    return _decrypt_row(dict(row)) if row else None
 
 
 async def list_custom_connectors() -> list[dict]:
@@ -45,7 +53,7 @@ async def list_custom_connectors() -> list[dict]:
             "SELECT * FROM custom_connectors ORDER BY created_at"
         ) as cur:
             rows = await cur.fetchall()
-    return [dict(r) for r in rows]
+    return [_decrypt_row(dict(r)) for r in rows]
 
 
 async def delete_custom_connector(name: str) -> bool:

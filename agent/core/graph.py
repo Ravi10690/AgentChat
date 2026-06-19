@@ -78,6 +78,16 @@ def build_graph(llm: BaseChatModel, extra_tools: list = None, checkpointer=None)
     # Bind tools to LLM
     llm_with_tools = llm.bind_tools(all_tools)
 
+    # Build the system prompt once per graph build. The MCP skill context is
+    # snapshotted here (not per call) so connected-connector docs reach the
+    # model; invalidate_graph() rebuilds the graph when connectors change.
+    mcp_context = mcp_manager.get_all_skills_context()
+    system_content = SYSTEM_PROMPT.format(
+        mcp_context=f"\n{mcp_context}" if mcp_context else ""
+    )
+    system_msg = SystemMessage(content=system_content)
+    log.debug("System prompt:\n%s", system_content)
+
     # -----------------------------------------------------------------------
     # Node: LLM
     # -----------------------------------------------------------------------
@@ -85,13 +95,6 @@ def build_graph(llm: BaseChatModel, extra_tools: list = None, checkpointer=None)
         """Call the LLM with conversation history."""
         log.info("► LLM node — invoking model (history: %d messages)", len(state["messages"]))
 
-        mcp_context = None # mcp_manager.get_all_skills_context()
-        system_content = SYSTEM_PROMPT.format(
-            mcp_context=f"\n{mcp_context}" if mcp_context else ""
-        )
-        system_msg = SystemMessage(content=system_content)
-        # print the system prompt for debugging 
-        log.debug("System prompt:\n%s", system_content)
         messages = state["messages"]
         if not messages or not isinstance(messages[0], SystemMessage):
             messages = [system_msg] + list(messages)

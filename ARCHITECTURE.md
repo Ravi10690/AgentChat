@@ -69,7 +69,8 @@ agent-chatbot/
 │           ├── Sidebar.tsx         # Date-grouped conv list + bottom nav (Connectors, Settings)
 │           ├── ChatArea.tsx        # Message list + scroll + tool approval
 │           ├── ChatHeader.tsx      # Title + token % + quick-access settings buttons
-│           ├── Message.tsx         # User/assistant/system message bubbles with inline markdown
+│           ├── Message.tsx         # User/assistant/system bubbles; edit (user) + regenerate (assistant) actions
+│           ├── Markdown.tsx        # GFM markdown renderer (react-markdown + remark-gfm + rehype-highlight), Command-Deck themed
 │           ├── InputBar.tsx        # Textarea + send button + slash command popup
 │           ├── SlashCommandMenu.tsx # Slash command popup (filtered list + keyboard nav)
 │           ├── ToolCallCard.tsx    # Inline tool-use step (running → done/error, expandable)
@@ -280,7 +281,9 @@ Replace with `SqliteSaver` for persistence across restarts.
 | Module | Single Responsibility | Key Exports |
 |---|---|---|
 | `server/main.py` | FastAPI app entry point | `app` |
-| `server/core/database.py` | SQLite metadata: conversations + connector_tokens + custom_connectors | `init_db()`, conversation/custom_connector CRUD |
+| `server/core/database.py` | SQLite metadata: conversations + connector_tokens + custom_connectors + oauth_states | `init_db()`, conversation CRUD, `save_oauth_state()`, `pop_oauth_state()` |
+| `server/core/crypto.py` | Transparent Fernet encryption-at-rest for secrets (no-op without key) | `encrypt()`, `decrypt()` |
+| `agent/tools/fs_policy.py` | Workspace sandbox for file tools (path allowlist) | `resolve_within()`, `allowed_roots()`, `PathNotAllowedError` |
 | `server/core/llm_factory.py` | LLM construction from env vars | `create_llm()` |
 | `server/core/graph_manager.py` | LLM + graph singletons | `get_graph()`, `get_llm()`, `invalidate_graph()` |
 | `server/api/models.py` | Pydantic request/response models | various models |
@@ -310,6 +313,7 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `mcp_servers/gmail/tools_write.py` | Write-tier tools (send/reply, state, labels, trash) | `register(mcp)` |
 | `mcp_servers/gmail/tools_drafts.py` | Draft create/send/delete | `register(mcp)` |
 | `mcp_servers/gmail/tools_labels.py` | Label create/delete | `register(mcp)` |
+| `frontend/src/components/Markdown.tsx` | GFM markdown rendering (lists/tables/headings/links + syntax-highlighted code) themed for Command Deck | `Markdown` |
 | `frontend/src/components/SlashCommandMenu.tsx` | Slash command popup (pre-filtered list, keyboard nav) | `SlashCommandMenu` |
 | `frontend/src/hooks/useSlashCommands.ts` | Slash command definitions + REST dispatch | `useSlashCommands`, `COMMANDS` |
 
@@ -327,6 +331,8 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `CONTEXT_TOKEN_LIMIT` | `128000` | Max tokens before auto-compact |
 | `AUTO_COMPACT_THRESHOLD` | `80` | % usage that triggers auto-compact |
 | `LOG_LEVEL` | `INFO` | Console log level |
+| `AGENT_WORKSPACE_ROOTS` | cwd | `os.pathsep`-separated allowlist of roots the file tools may touch (sandbox). Unset = current working dir only. |
+| `TOKEN_ENCRYPTION_KEY` | — | Fernet key (urlsafe-base64 32 bytes). When set, OAuth tokens + custom-connector client secrets are encrypted at rest. Unset = plaintext (dev). |
 | `GMAIL_CLIENT_ID` | — | Google OAuth client ID for Gmail connector |
 | `GMAIL_CLIENT_SECRET` | — | Google OAuth client secret for Gmail connector |
 
@@ -347,7 +353,8 @@ Replace with `SqliteSaver` for persistence across restarts.
 |---|---|---|
 | `conversations` | Chat history metadata | `id` (PK), `title`, `created_at`, `updated_at` |
 | `connector_tokens` | OAuth tokens for catalog + custom connectors | `name` (PK), `provider`, `access_token`, `refresh_token`, `expires_at`, `scopes`, `needs_reauth` |
-| `custom_connectors` | Custom OAuth connector definitions | `name` (PK), `label`, `description`, `mcp_url`, `transport`, `auth_url`, `token_url`, `client_id`, `client_secret`, `scopes`, `created_at` |
+| `custom_connectors` | Custom OAuth connector definitions | `name` (PK), `label`, `description`, `mcp_url`, `transport`, `auth_url`, `token_url`, `client_id`, `client_secret` (encrypted if key set), `scopes`, `created_at` |
+| `oauth_states` | Single-use anti-CSRF OAuth `state` + PKCE verifier (TTL 10 min) | `state` (PK), `connector_name`, `code_verifier`, `created_at` |
 
 **Note:** LangGraph message history (checkpoints, writes) is persisted separately by AsyncSqliteSaver in the same `chatbot.db` file.
 
@@ -368,6 +375,8 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `DELETE` | `/api/conversations/{id}/permissions/{tool}` | Revoke a permission |
 | `POST` | `/api/conversations/{id}/message` | Send message → SSE stream |
 | `POST` | `/api/conversations/{id}/resume` | Resume after tool approval → SSE stream |
+| `POST` | `/api/conversations/{id}/regenerate` | Drop last assistant turn, re-generate → SSE stream |
+| `POST` | `/api/conversations/{id}/edit` | Replace last user message + re-generate → SSE stream |
 | `GET` | `/api/mcp/servers` | List MCP servers |
 | `POST` | `/api/mcp/servers` | Add MCP server |
 | `DELETE` | `/api/mcp/servers/{name}` | Remove MCP server |

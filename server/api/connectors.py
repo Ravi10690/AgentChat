@@ -1,6 +1,7 @@
 """Connectors catalog + OAuth flow endpoints (catalog + custom)."""
 
 import os
+import secrets
 from urllib.parse import urlencode
 
 import httpx
@@ -19,6 +20,7 @@ from ..connectors.custom_store import (
     get_custom_connector, list_custom_connectors, delete_custom_connector,
 )
 from ..connectors.discovery import discover_oauth
+from ..core.database import save_oauth_state, pop_oauth_state
 from ..core.graph_manager import invalidate_graph
 from .custom_connectors import (
     create_custom_connector, make_pkce_auth_url, custom_oauth_callback,
@@ -102,7 +104,7 @@ async def get_custom_auth_url(name: str):
     defn = await get_custom_connector(name)
     if not defn:
         raise HTTPException(status_code=404, detail=f"Unknown custom connector '{name}'")
-    return {"auth_url": make_pkce_auth_url(defn)}
+    return {"auth_url": await make_pkce_auth_url(defn)}
 
 
 @router.get("/connectors/{name}/auth")
@@ -110,7 +112,7 @@ async def get_auth_url(name: str):
     """Return the OAuth URL for the user to open in a browser tab."""
     custom = await get_custom_connector(name)
     if custom:
-        return {"auth_url": make_pkce_auth_url(custom)}
+        return {"auth_url": await make_pkce_auth_url(custom)}
 
     defn = CATALOG_BY_NAME.get(name)
     if not defn:
@@ -122,6 +124,8 @@ async def get_auth_url(name: str):
     if missing:
         raise HTTPException(status_code=400, detail=f"Missing env vars: {', '.join(missing)}")
 
+    state = secrets.token_urlsafe(32)
+    await save_oauth_state(state, name)
     params = {
         "client_id": os.getenv(defn["env_keys"][0]),
         "redirect_uri": f"{_REDIRECT_BASE}/{name}/callback",
@@ -129,12 +133,18 @@ async def get_auth_url(name: str):
         "response_type": "code",
         "access_type": "offline",
         "prompt": "consent",
+        "state": state,
     }
     return {"auth_url": f"{_GOOGLE_AUTH_URL}?{urlencode(params)}"}
 
 
 @router.get("/connectors/{name}/callback")
-async def oauth_callback(name: str, code: str | None = None, error: str | None = None):
+async def oauth_callback(
+    name: str,
+    code: str | None = None,
+    error: str | None = None,
+    state: str | None = None,
+):
     """OAuth provider redirects here after the user grants permission."""
     if error:
         log.warning("OAuth error for %s: %s", name, error)
@@ -146,11 +156,20 @@ async def oauth_callback(name: str, code: str | None = None, error: str | None =
 
     custom = await get_custom_connector(name)
     if custom:
-        return await custom_oauth_callback(custom, code)
+        return await custom_oauth_callback(custom, code, state)
 
     defn = CATALOG_BY_NAME.get(name)
     if not defn or defn["type"] != "oauth":
         raise HTTPException(status_code=404, detail="Unknown OAuth connector")
+
+    record = await pop_oauth_state(state) if state else None
+    if not record or record["connector_name"] != name:
+        log.warning("OAuth state validation failed for %s", name)
+        return HTMLResponse(
+            "<h1>OAuth state check failed (possible CSRF) — please retry.</h1>"
+            "<script>window.close()</script>",
+            status_code=400,
+        )
 
     client_id = os.getenv(defn["env_keys"][0], "")
     client_secret = os.getenv(defn["env_keys"][1], "")

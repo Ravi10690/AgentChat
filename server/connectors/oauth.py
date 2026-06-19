@@ -27,6 +27,7 @@ def build_auth_url(
     redirect_uri: str,
     scopes: list[str],
     code_challenge: str,
+    state: str | None = None,
     extra: dict | None = None,
 ) -> str:
     params = {
@@ -39,6 +40,8 @@ def build_auth_url(
         "access_type": "offline",
         "prompt": "consent",
     }
+    if state:
+        params["state"] = state
     if extra:
         params.update(extra)
     return f"{auth_url}?{urlencode(params)}"

@@ -6,7 +6,7 @@ from pydantic import BaseModel
 class SendMessageRequest(BaseModel):
     message: str
     provider: str = "ollama"
-    model: str = "glm-5.1:cloud"
+    model: str = "minimax-m3:cloud"
 
 
 class ResumeRequest(BaseModel):
@@ -14,7 +14,18 @@ class ResumeRequest(BaseModel):
     grant_session: bool = False
     approve_all_batch: bool = False   # approve all tool calls in this batch (no session grant)
     provider: str = "ollama"
-    model: str = "glm-5.1:cloud"
+    model: str = "minimax-m3:cloud"
+
+
+class RegenerateRequest(BaseModel):
+    provider: str = "ollama"
+    model: str = "minimax-m3:cloud"
+
+
+class EditMessageRequest(BaseModel):
+    message: str
+    provider: str = "ollama"
+    model: str = "minimax-m3:cloud"
 
 
 class CreateConversationRequest(BaseModel):

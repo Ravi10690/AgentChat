@@ -11,8 +11,8 @@ themselves contain slashes work unambiguously, e.g.:
 import os
 from langchain_core.language_models import BaseChatModel
 
-DEFAULT_PROVIDER = "Nvidia"
-DEFAULT_MODEL = "minimaxai/minimax-m3"
+DEFAULT_PROVIDER = "ollama"
+DEFAULT_MODEL = "minimax-m3:cloud"
 
 
 def create_llm(provider: str = DEFAULT_PROVIDER, model: str = DEFAULT_MODEL) -> BaseChatModel:

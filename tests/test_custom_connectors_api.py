@@ -147,8 +147,13 @@ def test_custom_oauth_callback_connects(client, monkeypatch):
     import server.core.database as db_module_ref
     monkeypatch.setattr(store_mod, "DB_PATH", db_module_ref.DB_PATH)
 
-    # 3. Trigger the callback.
-    resp = client.get("/api/connectors/my-server/callback?code=thecode")
+    # 3. Obtain a real auth URL so an OAuth `state` is persisted, then pass that
+    #    state to the callback (anti-CSRF round-trip).
+    from urllib.parse import urlparse, parse_qs
+    auth_url = client.get("/api/connectors/custom/my-server/auth").json()["auth_url"]
+    state = parse_qs(urlparse(auth_url).query)["state"][0]
+
+    resp = client.get(f"/api/connectors/my-server/callback?code=thecode&state={state}")
     assert resp.status_code == 200
     assert "connected" in resp.text.lower()
 
@@ -180,3 +185,20 @@ def test_custom_oauth_callback_connects(client, monkeypatch):
     row = asyncio.get_event_loop().run_until_complete(_check_tokens())
     assert row is not None
     assert row["access_token"] == "at"
+
+
+def test_custom_oauth_callback_rejects_missing_state(client):
+    """A callback without a valid OAuth `state` is rejected (anti-CSRF)."""
+    client.post("/api/connectors/custom", json={
+        "label": "My Server", "mcp_url": "https://srv.example/mcp",
+        "auth_url": "https://srv.example/authorize",
+        "token_url": "https://srv.example/token",
+        "client_id": "cid", "scopes": "read",
+    })
+    # No state param at all.
+    resp = client.get("/api/connectors/my-server/callback?code=thecode")
+    assert resp.status_code == 400
+    assert "csrf" in resp.text.lower()
+    # A forged/unknown state is also rejected.
+    resp = client.get("/api/connectors/my-server/callback?code=thecode&state=forged")
+    assert resp.status_code == 400

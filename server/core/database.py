@@ -50,11 +50,22 @@ CREATE TABLE IF NOT EXISTS custom_connectors (
 """
 
 
+_CREATE_OAUTH_STATES = """
+CREATE TABLE IF NOT EXISTS oauth_states (
+    state          TEXT PRIMARY KEY,
+    connector_name TEXT NOT NULL,
+    code_verifier  TEXT NOT NULL DEFAULT '',
+    created_at     REAL NOT NULL
+)
+"""
+
+
 async def init_db() -> None:
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute(_CREATE_CONVERSATIONS)
         await db.execute(_CREATE_CONNECTOR_TOKENS)
         await db.execute(_CREATE_CUSTOM_CONNECTORS)
+        await db.execute(_CREATE_OAUTH_STATES)
         # Migrate pre-existing DBs that lack the needs_reauth column
         try:
             await db.execute(
@@ -123,3 +134,38 @@ async def delete_conversation(conv_id: str) -> None:
     async with aiosqlite.connect(DB_PATH) as db:
         await db.execute("DELETE FROM conversations WHERE id=?", (conv_id,))
         await db.commit()
+
+
+# ---------------------------------------------------------------------------
+# OAuth CSRF state (anti-CSRF `state` + PKCE verifier, single-use, TTL'd)
+# ---------------------------------------------------------------------------
+
+async def save_oauth_state(state: str, connector_name: str, code_verifier: str = "") -> None:
+    """Store a pending OAuth `state` with its PKCE verifier and target connector."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        await db.execute(
+            "INSERT OR REPLACE INTO oauth_states "
+            "(state, connector_name, code_verifier, created_at) VALUES (?,?,?,?)",
+            (state, connector_name, code_verifier, time.time()),
+        )
+        await db.commit()
+
+
+async def pop_oauth_state(state: str, max_age: float = 600.0) -> dict | None:
+    """Consume an OAuth `state` (single-use). Returns the row, or None if the
+    state is unknown or older than *max_age* seconds."""
+    async with aiosqlite.connect(DB_PATH) as db:
+        db.row_factory = aiosqlite.Row
+        async with db.execute(
+            "SELECT * FROM oauth_states WHERE state=?", (state,)
+        ) as cur:
+            row = await cur.fetchone()
+        if row is not None:
+            await db.execute("DELETE FROM oauth_states WHERE state=?", (state,))
+            await db.commit()
+    if not row:
+        return None
+    d = dict(row)
+    if time.time() - d["created_at"] > max_age:
+        return None
+    return d

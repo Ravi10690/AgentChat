@@ -19,14 +19,16 @@ import json
 
 from fastapi import APIRouter, HTTPException
 from fastapi.responses import StreamingResponse
-from langchain_core.messages import HumanMessage, ToolMessage
+from langchain_core.messages import HumanMessage, ToolMessage, RemoveMessage
 from langgraph.types import Command
 
 from agent.logger import get_logger
 from agent.utils.tokens import count_tokens, compact_messages, token_stats
 from ..core.database import get_conversation, touch_conversation, update_conversation_title
 from ..core.graph_manager import get_graph, get_llm
-from ..core.models import SendMessageRequest, ResumeRequest
+from ..core.models import (
+    SendMessageRequest, ResumeRequest, RegenerateRequest, EditMessageRequest,
+)
 
 log = get_logger("server.chat")
 router = APIRouter()
@@ -178,6 +180,87 @@ async def send_message(conv_id: str, req: SendMessageRequest):
 
     if conv["title"] == "New Chat" and req.message.strip():
         await update_conversation_title(conv_id, req.message.strip()[:60])
+
+    await touch_conversation(conv_id)
+    session_permissions = await _prepare_turn(graph, config, conv_id, req.provider, req.model)
+    graph_input = {
+        "messages": [HumanMessage(content=req.message)],
+        "pending_tool_calls": [],
+        "session_permissions": session_permissions,
+    }
+
+    return StreamingResponse(
+        _stream_graph(graph_input, config, req.provider, req.model),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+async def _truncate_after_last_human(graph, config: dict, *, drop_human: bool) -> int | None:
+    """Remove the trailing turn from checkpoint state.
+
+    Finds the last HumanMessage and removes everything after it (the assistant
+    turn that followed). When *drop_human* is True the HumanMessage itself is
+    removed too (used by edit, which re-sends a replacement).
+
+    Returns the index of the last HumanMessage, or None if there are no
+    human messages to act on.
+    """
+    state = await graph.aget_state(config)
+    messages = state.values.get("messages", []) if state and state.values else []
+    last_h = None
+    for i, m in enumerate(messages):
+        if isinstance(m, HumanMessage):
+            last_h = i
+    if last_h is None:
+        return None
+    start = last_h if drop_human else last_h + 1
+    to_remove = [m for m in messages[start:] if getattr(m, "id", None)]
+    if to_remove:
+        await graph.aupdate_state(
+            config, {"messages": [RemoveMessage(id=m.id) for m in to_remove]}
+        )
+    return last_h
+
+
+@router.post("/conversations/{conv_id}/regenerate")
+async def regenerate(conv_id: str, req: RegenerateRequest):
+    """Discard the last assistant turn and re-generate from the last user message."""
+    conv = await get_conversation(conv_id)
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+
+    graph  = get_graph(req.provider, req.model)
+    config = {"configurable": {"thread_id": conv_id}, "recursion_limit": 50}
+
+    if await _truncate_after_last_human(graph, config, drop_human=False) is None:
+        raise HTTPException(status_code=400, detail="Nothing to regenerate")
+
+    await touch_conversation(conv_id)
+    session_permissions = await _prepare_turn(graph, config, conv_id, req.provider, req.model)
+    graph_input = {"messages": [], "session_permissions": session_permissions}
+
+    return StreamingResponse(
+        _stream_graph(graph_input, config, req.provider, req.model),
+        media_type="text/event-stream",
+        headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"},
+    )
+
+
+@router.post("/conversations/{conv_id}/edit")
+async def edit_last_message(conv_id: str, req: EditMessageRequest):
+    """Replace the last user message with new text and re-generate."""
+    conv = await get_conversation(conv_id)
+    if not conv:
+        raise HTTPException(status_code=404, detail="Conversation not found")
+    if not req.message.strip():
+        raise HTTPException(status_code=400, detail="Empty message")
+
+    graph  = get_graph(req.provider, req.model)
+    config = {"configurable": {"thread_id": conv_id}, "recursion_limit": 50}
+
+    if await _truncate_after_last_human(graph, config, drop_human=True) is None:
+        raise HTTPException(status_code=400, detail="No message to edit")
 
     await touch_conversation(conv_id)
     session_permissions = await _prepare_turn(graph, config, conv_id, req.provider, req.model)

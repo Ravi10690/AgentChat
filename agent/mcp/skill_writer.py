@@ -145,5 +145,8 @@ If tools from this connector fail:
 
 def _json_dump(config: dict) -> str:
     import json
-    safe = {k: v for k, v in config.items() if k not in ("env",)}
+    # Strip secret-bearing keys: env (npm token vars) and headers
+    # (Authorization: Bearer ... for OAuth/custom connectors). These must
+    # never be written to SKILL.md, which is injected into the system prompt.
+    safe = {k: v for k, v in config.items() if k not in ("env", "headers")}
     return json.dumps(safe, indent=2)

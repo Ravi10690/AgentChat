@@ -10,6 +10,7 @@ flow, and the OAuth callback. Keeping it here keeps ``connectors.py`` under the
 
 import os
 import re
+import secrets
 from typing import Awaitable, Callable, Optional
 
 from fastapi import HTTPException
@@ -21,6 +22,7 @@ from ..connectors import oauth as oauth_helper
 from ..connectors.catalog import CATALOG_BY_NAME
 from ..connectors.custom_store import save_custom_connector, get_custom_connector, list_custom_connectors
 from ..connectors.store import save_tokens, refresh_if_needed
+from ..core.database import save_oauth_state, pop_oauth_state
 from ..core.graph_manager import invalidate_graph
 from ..core.models import AddCustomConnectorRequest
 
@@ -28,8 +30,11 @@ log = get_logger("server.custom_connectors")
 
 _REDIRECT_BASE = os.getenv("OAUTH_REDIRECT_BASE", "http://localhost:8000/api/connectors")
 
-# In-memory PKCE verifiers keyed by connector name (cleared on callback).
-_PKCE_VERIFIERS: dict[str, str] = {}
+_CSRF_ERROR = HTMLResponse(
+    "<h1>OAuth state check failed (possible CSRF) — please retry the connection.</h1>"
+    "<script>window.close()</script>",
+    status_code=400,
+)
 
 
 def slugify(label: str) -> str:
@@ -88,17 +93,23 @@ async def reconnect_custom_connectors() -> None:
             log.warning("Custom connector %s reconnect failed: %s", cdef["name"], exc)
 
 
-def make_pkce_auth_url(defn: dict) -> str:
-    """Build and store a PKCE auth URL for the given custom connector definition."""
+async def make_pkce_auth_url(defn: dict) -> str:
+    """Build a PKCE auth URL for a custom connector and persist its CSRF state.
+
+    The anti-CSRF ``state`` and PKCE verifier are stored in the DB (single-use,
+    TTL'd) so they survive restarts and are safe across worker processes.
+    """
     name = defn["name"]
+    state = secrets.token_urlsafe(32)
     verifier, challenge = oauth_helper.make_pkce()
-    _PKCE_VERIFIERS[name] = verifier
+    await save_oauth_state(state, name, verifier)
     return oauth_helper.build_auth_url(
         defn["auth_url"],
         defn["client_id"],
         f"{_REDIRECT_BASE}/{name}/callback",
         defn["scopes"].split() if defn["scopes"] else [],
         challenge,
+        state=state,
     )
 
 
@@ -150,10 +161,14 @@ async def create_custom_connector(
     }
 
 
-async def custom_oauth_callback(defn: dict, code: str | None):
+async def custom_oauth_callback(defn: dict, code: str | None, state: str | None):
     """Handle token exchange + MCP connect for a custom connector OAuth redirect."""
     name = defn["name"]
-    verifier = _PKCE_VERIFIERS.pop(name, "")
+    record = await pop_oauth_state(state) if state else None
+    if not record or record["connector_name"] != name:
+        log.warning("OAuth state validation failed for custom %s", name)
+        return _CSRF_ERROR
+    verifier = record["code_verifier"]
     try:
         data = await oauth_helper.exchange_code(
             defn["token_url"], defn["client_id"], defn["client_secret"],

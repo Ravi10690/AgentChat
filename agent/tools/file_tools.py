@@ -9,6 +9,8 @@ from pathlib import Path
 from typing import Optional
 from langchain_core.tools import tool
 
+from .fs_policy import resolve_within, PathNotAllowedError
+
 
 @tool
 def read_file(path: str) -> str:
@@ -22,7 +24,7 @@ def read_file(path: str) -> str:
         The file contents as a string, or an error message.
     """
     try:
-        file_path = Path(path).expanduser().resolve()
+        file_path = resolve_within(path)
         if not file_path.exists():
             return f"❌ File not found: {path}"
         if not file_path.is_file():
@@ -40,6 +42,8 @@ def read_file(path: str) -> str:
         # Add line numbers for easier editing reference
         numbered = "\n".join(f"{i+1:4d} | {line}" for i, line in enumerate(lines))
         return f"📄 **{file_path.name}** ({line_count} lines, {size} bytes)\n\n```\n{numbered}\n```"
+    except PathNotAllowedError as e:
+        return f"❌ {e}"
     except PermissionError:
         return f"❌ Permission denied: {path}"
     except Exception as e:
@@ -60,7 +64,7 @@ def write_file(path: str, content: str, overwrite: bool = False) -> str:
         Success message or error.
     """
     try:
-        file_path = Path(path).expanduser().resolve()
+        file_path = resolve_within(path)
 
         if file_path.exists() and not overwrite:
             return (
@@ -76,6 +80,8 @@ def write_file(path: str, content: str, overwrite: bool = False) -> str:
         size = len(content.encode("utf-8"))
         lines = content.count("\n") + 1
         return f"✅ Written {lines} lines ({size} bytes) to: {file_path}"
+    except PathNotAllowedError as e:
+        return f"❌ {e}"
     except PermissionError:
         return f"❌ Permission denied: {path}"
     except Exception as e:
@@ -97,7 +103,7 @@ def edit_file(path: str, old_string: str, new_string: str) -> str:
         Diff of changes made, or an error message.
     """
     try:
-        file_path = Path(path).expanduser().resolve()
+        file_path = resolve_within(path)
 
         if not file_path.exists():
             return f"❌ File not found: {path}"
@@ -136,6 +142,8 @@ def edit_file(path: str, old_string: str, new_string: str) -> str:
         if diff_text:
             return f"✅ Edit applied to {file_path.name}\n\n```diff\n{diff_text}\n```"
         return f"✅ No changes needed (old_string equals new_string)."
+    except PathNotAllowedError as e:
+        return f"❌ {e}"
     except PermissionError:
         return f"❌ Permission denied: {path}"
     except Exception as e:
@@ -154,7 +162,7 @@ def delete_file(path: str) -> str:
         Success message or error.
     """
     try:
-        file_path = Path(path).expanduser().resolve()
+        file_path = resolve_within(path)
 
         if not file_path.exists():
             return f"❌ File not found: {path}"
@@ -163,6 +171,8 @@ def delete_file(path: str) -> str:
 
         file_path.unlink()
         return f"🗑️ Deleted: {file_path}"
+    except PathNotAllowedError as e:
+        return f"❌ {e}"
     except PermissionError:
         return f"❌ Permission denied: {path}"
     except Exception as e:
@@ -182,7 +192,7 @@ def list_directory(path: str = ".", pattern: Optional[str] = None) -> str:
         Formatted directory listing.
     """
     try:
-        dir_path = Path(path).expanduser().resolve()
+        dir_path = resolve_within(path)
 
         if not dir_path.exists():
             return f"❌ Directory not found: {path}"
@@ -223,6 +233,8 @@ def list_directory(path: str = ".", pattern: Optional[str] = None) -> str:
         lines.append("")
         lines.append(f"Total: {len(dirs)} dirs, {len(files)} files")
         return "\n".join(lines)
+    except PathNotAllowedError as e:
+        return f"❌ {e}"
     except PermissionError:
         return f"❌ Permission denied: {path}"
     except Exception as e:

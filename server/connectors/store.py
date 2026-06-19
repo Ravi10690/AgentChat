@@ -8,6 +8,7 @@ import httpx
 
 from agent.logger import get_logger
 from ..core.database import DB_PATH
+from ..core.crypto import encrypt, decrypt
 from . import oauth
 
 log = get_logger("server.connector_store")
@@ -36,7 +37,7 @@ async def save_tokens(
                 scopes        = excluded.scopes,
                 needs_reauth  = 0
             """,
-            (name, provider, access_token, refresh_token, expires_at, scopes),
+            (name, provider, encrypt(access_token), encrypt(refresh_token), expires_at, scopes),
         )
         await db.commit()
 
@@ -69,7 +70,12 @@ async def get_tokens(name: str) -> Optional[dict]:
             "SELECT * FROM connector_tokens WHERE name=?", (name,)
         ) as cur:
             row = await cur.fetchone()
-    return dict(row) if row else None
+    if not row:
+        return None
+    d = dict(row)
+    d["access_token"] = decrypt(d["access_token"])
+    d["refresh_token"] = decrypt(d["refresh_token"])
+    return d
 
 
 async def delete_tokens(name: str) -> bool:

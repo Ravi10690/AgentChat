@@ -70,6 +70,33 @@ async def test_list_connected(tmp_db):
 
 
 @pytest.mark.asyncio
+async def test_tokens_encrypted_at_rest(tmp_db, monkeypatch):
+    """With a key set, the raw DB column is ciphertext but get_tokens decrypts."""
+    from cryptography.fernet import Fernet
+    monkeypatch.setenv("TOKEN_ENCRYPTION_KEY", Fernet.generate_key().decode())
+    import server.core.crypto as crypto
+    crypto._fernet.cache_clear()
+    try:
+        from server.connectors.store import save_tokens, get_tokens
+        await save_tokens("svc", "custom", "plain-access", "plain-refresh", 3600, "")
+
+        async with aiosqlite.connect(tmp_db) as db:
+            async with db.execute(
+                "SELECT access_token, refresh_token FROM connector_tokens WHERE name='svc'"
+            ) as cur:
+                raw_access, raw_refresh = await cur.fetchone()
+        assert raw_access.startswith("enc:v1:")
+        assert "plain-access" not in raw_access
+        assert "plain-refresh" not in raw_refresh
+
+        got = await get_tokens("svc")
+        assert got["access_token"] == "plain-access"
+        assert got["refresh_token"] == "plain-refresh"
+    finally:
+        crypto._fernet.cache_clear()
+
+
+@pytest.mark.asyncio
 async def test_refresh_uses_supplied_token_url(tmp_db, monkeypatch):
     from server.connectors import store
     from server.connectors.store import save_tokens, refresh_if_needed
