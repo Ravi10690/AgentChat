@@ -11,7 +11,7 @@
  */
 
 import { useRef, useState, useCallback } from 'react'
-import { ArrowUp, Loader } from 'lucide-react'
+import { ArrowUp, Square } from 'lucide-react'
 import { useStore } from '../store/store'
 import { useChat } from '../hooks/useChat'
 import { useSlashCommands } from '../hooks/useSlashCommands'
@@ -28,7 +28,7 @@ export function InputBar({ convId }: Props) {
   const textareaRef = useRef<HTMLTextAreaElement>(null)
   const isStreaming = useStore((s) => s.streaming[convId] ?? false)
   const pendingApproval = useStore((s) => s.pendingApproval)
-  const { sendMessage } = useChat()
+  const { sendMessage, stopStreaming } = useChat()
   const { commands, dispatch } = useSlashCommands(convId)
 
   const disabled = isStreaming || !!pendingApproval
@@ -136,7 +136,7 @@ export function InputBar({ convId }: Props) {
               disabled={disabled}
               placeholder={placeholder}
               rows={1}
-              className="w-full bg-transparent text-white text-[15px] placeholder-white/25 resize-none outline-none leading-relaxed px-2.5 pt-3.5 pb-2 min-h-[52px] max-h-[220px] overflow-y-auto"
+              className="w-full bg-transparent text-white text-[15px] placeholder-white/40 resize-none outline-none leading-relaxed px-2.5 pt-3.5 pb-2 min-h-[52px] max-h-[220px] overflow-y-auto"
             />
           </div>
 
@@ -147,21 +147,23 @@ export function InputBar({ convId }: Props) {
               <ModelSelector />
             </div>
 
-            {/* Right: keycap send */}
+            {/* Right: keycap send / stop */}
             <button
-              onClick={submit}
+              onClick={isStreaming ? () => stopStreaming(convId) : submit}
               disabled={!canSend && !isStreaming}
-              title={isStreaming ? 'Generating…' : 'Send (Enter)'}
+              title={isStreaming ? 'Stop generating' : 'Send (Enter)'}
               className={`h-8 px-3 flex items-center gap-1.5 font-mono text-[11px] tracking-wider uppercase rounded-md shrink-0 transition-all duration-150 ${
                 isStreaming
-                  ? 'bg-cyan/15 text-cyan/80 cursor-default'
+                  ? 'bg-alert/15 text-alert hover:bg-alert/25 cursor-pointer'
                   : canSend
                   ? 'bg-amber text-black hover:bg-amber/90 shadow-glow-amber'
                   : 'bg-white/[0.06] text-white/25 cursor-not-allowed'
               }`}
             >
               {isStreaming ? (
-                <Loader size={14} className="animate-spin" />
+                <>
+                  stop <Square size={11} strokeWidth={2.5} className="fill-current" />
+                </>
               ) : (
                 <>
                   send <ArrowUp size={13} strokeWidth={2.5} />
@@ -172,7 +174,7 @@ export function InputBar({ convId }: Props) {
         </div>
       </div>
 
-      <p className="text-center font-mono text-white/20 text-[10px] tracking-wide mt-2 select-none">
+      <p className="text-center font-mono text-white/40 text-[10px] tracking-wide mt-2 select-none">
         agent may err · verify critical output · <span className="text-amber/40">enter</span> to transmit · <span className="text-amber/40">/</span> for commands
       </p>
     </div>

@@ -65,18 +65,36 @@ export const api = {
 
   chat: {
     /** Returns the raw fetch Response so caller can stream SSE */
-    send: (convId: string, message: string, m: ModelRef): Promise<Response> =>
+    send: (convId: string, message: string, m: ModelRef, signal?: AbortSignal): Promise<Response> =>
       fetch(`${BASE}/conversations/${convId}/message`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ message, provider: m.provider, model: m.model }),
+        signal,
       }),
 
-    resume: (convId: string, action: 'approve' | 'deny', grant_session: boolean, m: ModelRef, approve_all_batch = false): Promise<Response> =>
+    resume: (convId: string, action: 'approve' | 'deny', grant_session: boolean, m: ModelRef, approve_all_batch = false, signal?: AbortSignal): Promise<Response> =>
       fetch(`${BASE}/conversations/${convId}/resume`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ action, grant_session, approve_all_batch, provider: m.provider, model: m.model }),
+        signal,
+      }),
+
+    regenerate: (convId: string, m: ModelRef, signal?: AbortSignal): Promise<Response> =>
+      fetch(`${BASE}/conversations/${convId}/regenerate`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ provider: m.provider, model: m.model }),
+        signal,
+      }),
+
+    editLast: (convId: string, message: string, m: ModelRef, signal?: AbortSignal): Promise<Response> =>
+      fetch(`${BASE}/conversations/${convId}/edit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message, provider: m.provider, model: m.model }),
+        signal,
       }),
   },
 

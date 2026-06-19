@@ -9,7 +9,7 @@ export type SettingsTab = 'general' | 'models' | 'connectors' | 'mcp' | 'tools' 
 
 // The model catalogue is persisted server-side (GET/PUT /api/models). DEFAULT_PROVIDERS
 // is only the bootstrap shown until hydrateProviders() resolves from the backend.
-const DEFAULT_MODEL: ModelRef = { provider: 'ollama', model: 'glm-5.1:cloud' }
+const DEFAULT_MODEL: ModelRef = { provider: 'ollama', model: 'minimax-m3:cloud' }
 
 export interface PendingApproval {
   tool_name: string
@@ -34,6 +34,9 @@ interface ChatStore {
   appendMessage: (convId: string, msg: Message) => void
   updateLastAssistantMessage: (convId: string, updater: (m: Message) => Message) => void
   upsertToolCallInLastAssistant: (convId: string, part: MessagePart) => void
+  /** Drop everything from the last user message onward (inclusive=true) or just
+   *  the assistant turn that followed it (inclusive=false). Used by edit/regenerate. */
+  truncateFromLastUser: (convId: string, inclusive: boolean) => void
 
   // ── Streaming ──────────────────────────────────────────────────────────────
   streaming: Record<string, boolean>
@@ -122,6 +125,18 @@ export const useStore = create<ChatStore>((set) => ({
       }
       msgs[idx] = msg
       return { messages: { ...s.messages, [convId]: msgs } }
+    }),
+
+  truncateFromLastUser: (convId, inclusive) =>
+    set((s) => {
+      const msgs = s.messages[convId] ?? []
+      let lastU = -1
+      for (let i = msgs.length - 1; i >= 0; i--) {
+        if (msgs[i].role === 'user') { lastU = i; break }
+      }
+      if (lastU < 0) return s
+      const end = inclusive ? lastU : lastU + 1
+      return { messages: { ...s.messages, [convId]: msgs.slice(0, end) } }
     }),
 
   // Streaming

@@ -58,15 +58,15 @@ function Standby() {
         <div className="flex items-center gap-2 mb-5 font-mono text-[11px] tracking-wide">
           <span className="led bg-live text-live animate-led" />
           <span className="text-live/90">SYSTEM ONLINE</span>
-          <span className="text-white/15">·</span>
-          <span className="text-white/35">agent core ready · tools mounted</span>
+          <span className="text-white/25">·</span>
+          <span className="text-white/55">agent core ready · tools mounted</span>
         </div>
 
         {/* Wordmark */}
         <h1 className="font-mono font-bold text-5xl tracking-[0.04em] text-white leading-none">
           AGENT<span className="text-amber text-glow-amber animate-blink">_</span>
         </h1>
-        <p className="font-mono text-[13px] text-white/40 mt-3 leading-relaxed">
+        <p className="font-mono text-[13px] text-white/60 mt-3 leading-relaxed">
           <span className="text-amber/80">❯</span> awaiting operator input. file&nbsp;·&nbsp;web&nbsp;·&nbsp;mcp connectors armed.
         </p>
 
@@ -80,13 +80,13 @@ function Standby() {
               className="group brackets flex items-start gap-3 p-3.5 bg-deck-panel/60 border border-deck-line
                          hover:border-amber/35 hover:bg-amber/[0.04] text-left transition-all duration-150"
             >
-              <span className="text-white/30 group-hover:text-amber transition-colors mt-0.5 shrink-0">{p.icon}</span>
+              <span className="text-white/45 group-hover:text-amber transition-colors mt-0.5 shrink-0">{p.icon}</span>
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="text-white/80 text-[13px] font-medium group-hover:text-white">{p.label}</span>
                   <span className="font-mono text-[9px] uppercase tracking-widest text-amber/60 bg-amber/[0.08] px-1 py-px rounded-sm">{p.tag}</span>
                 </div>
-                <div className="font-mono text-[11px] text-white/25 mt-1 truncate">{p.prompt}</div>
+                <div className="font-mono text-[11px] text-white/45 mt-1 truncate">{p.prompt}</div>
               </div>
             </button>
           ))}

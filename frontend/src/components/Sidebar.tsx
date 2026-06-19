@@ -201,7 +201,7 @@ function ConvItem({
       className={`group relative flex items-center gap-2 pl-2.5 pr-2 py-1.5 my-px cursor-pointer transition-all duration-150 border-l-2 ${
         isActive
           ? 'border-amber bg-amber/[0.08] text-white'
-          : 'border-transparent text-white/45 hover:bg-white/[0.04] hover:text-white/85'
+          : 'border-transparent text-white/60 hover:bg-white/[0.04] hover:text-white/90'
       }`}
     >
       {isEditing ? (
@@ -221,7 +221,7 @@ function ConvItem({
         </div>
       ) : (
         <>
-          <span className={`shrink-0 font-mono text-[11px] ${isActive ? 'text-amber' : 'text-white/20 group-hover:text-amber/60'}`}>❯</span>
+          <span className={`shrink-0 font-mono text-[11px] ${isActive ? 'text-amber' : 'text-white/35 group-hover:text-amber/60'}`}>❯</span>
           <span className="flex-1 truncate min-w-0 text-[12.5px] leading-snug">{conv.title}</span>
           <div className="hidden group-hover:flex items-center gap-0.5 shrink-0">
             <button onClick={onStartEdit} className="icon-btn w-6 h-6 text-white/30 hover:text-amber" title="Rename">

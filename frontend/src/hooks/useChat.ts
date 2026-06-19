@@ -15,10 +15,14 @@ import type { MessagePartToolCall } from '../api/types'
 import { useStore } from '../store/store'
 import { nanoid } from '../utils/nanoid'
 
+// AbortControllers for in-flight streams, keyed by conversation id. Module-level
+// so the Stop button can cancel regardless of which hook instance is mounted.
+const _controllers = new Map<string, AbortController>()
+
 export function useChat() {
   const {
     appendMessage, updateLastAssistantMessage, upsertToolCallInLastAssistant,
-    setStreaming, setPendingApproval,
+    setStreaming, setPendingApproval, truncateFromLastUser,
     selectedModel, setConvModel, convModels,
   } = useStore()
 
@@ -145,29 +149,43 @@ export function useChat() {
   }, [appendMessage, updateLastAssistantMessage, upsertToolCallInLastAssistant, setStreaming, setPendingApproval])
 
 
+  // Run an SSE-producing request under a fresh AbortController so it can be
+  // stopped. Swallows AbortError (user-initiated stop is not an error).
+  const _runStream = useCallback(async (
+    convId: string,
+    start: (signal: AbortSignal) => Promise<Response>,
+  ) => {
+    const controller = new AbortController()
+    _controllers.set(convId, controller)
+    setStreaming(convId, true)
+    try {
+      const response = await start(controller.signal)
+      await _drainSSE(convId, response)
+    } catch (err) {
+      setStreaming(convId, false)
+      if ((err as Error)?.name !== 'AbortError') console.error('stream error:', err)
+    } finally {
+      _controllers.delete(convId)
+    }
+  }, [setStreaming, _drainSSE])
+
+  const stopStreaming = useCallback((convId: string) => {
+    _controllers.get(convId)?.abort()
+    _controllers.delete(convId)
+    setStreaming(convId, false)
+  }, [setStreaming])
+
   const sendMessage = useCallback(async (convId: string, text: string) => {
     if (!text.trim()) return
-
     // Record which model this conversation is using (for resume continuity)
     setConvModel(convId, selectedModel)
-
-    // Add user message immediately
     appendMessage(convId, {
       id: nanoid(),
       role: 'user',
       parts: [{ type: 'text', content: text }],
     })
-
-    setStreaming(convId, true)
-    try {
-      const response = await api.chat.send(convId, text, selectedModel)
-      await _drainSSE(convId, response)
-    } catch (err) {
-      setStreaming(convId, false)
-      console.error('sendMessage error:', err)
-    }
-  }, [appendMessage, setStreaming, _drainSSE, selectedModel, setConvModel])
-
+    await _runStream(convId, (signal) => api.chat.send(convId, text, selectedModel, signal))
+  }, [appendMessage, _runStream, selectedModel, setConvModel])
 
   const resumeAfterApproval = useCallback(async (
     convId: string,
@@ -178,15 +196,27 @@ export function useChat() {
     // Use the model that was active when the message was originally sent
     const model = convModels[convId] ?? selectedModel
     setPendingApproval(null)
-    setStreaming(convId, true)
-    try {
-      const response = await api.chat.resume(convId, action, grant_session, model, approve_all_batch)
-      await _drainSSE(convId, response)
-    } catch (err) {
-      setStreaming(convId, false)
-      console.error('resume error:', err)
-    }
-  }, [setPendingApproval, setStreaming, _drainSSE, convModels, selectedModel])
+    await _runStream(convId, (signal) =>
+      api.chat.resume(convId, action, grant_session, model, approve_all_batch, signal))
+  }, [setPendingApproval, _runStream, convModels, selectedModel])
 
-  return { sendMessage, resumeAfterApproval }
+  const regenerate = useCallback(async (convId: string) => {
+    const model = convModels[convId] ?? selectedModel
+    truncateFromLastUser(convId, false)  // keep user msg, drop assistant turn
+    await _runStream(convId, (signal) => api.chat.regenerate(convId, model, signal))
+  }, [_runStream, truncateFromLastUser, convModels, selectedModel])
+
+  const editLastMessage = useCallback(async (convId: string, text: string) => {
+    if (!text.trim()) return
+    setConvModel(convId, selectedModel)
+    truncateFromLastUser(convId, true)   // drop old user msg + its responses
+    appendMessage(convId, {
+      id: nanoid(),
+      role: 'user',
+      parts: [{ type: 'text', content: text }],
+    })
+    await _runStream(convId, (signal) => api.chat.editLast(convId, text, selectedModel, signal))
+  }, [appendMessage, _runStream, truncateFromLastUser, selectedModel, setConvModel])
+
+  return { sendMessage, resumeAfterApproval, stopStreaming, regenerate, editLastMessage }
 }

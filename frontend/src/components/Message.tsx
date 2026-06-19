@@ -6,15 +6,31 @@
  * System: a console notice band
  */
 
+import { useState } from 'react'
+import { Pencil, RefreshCw, Check, X } from 'lucide-react'
 import type { Message as IMessage } from '../api/types'
 import { ToolCallCard } from './ToolCallCard'
+import { Markdown } from './Markdown'
+import { useChat } from '../hooks/useChat'
+import { useStore } from '../store/store'
 
 interface Props {
   message: IMessage
+  convId: string
+  /** This is the final message in the conversation (enables regenerate). */
+  isLast?: boolean
+  /** This is the most recent user message (enables edit). */
+  isLastUser?: boolean
 }
 
-export function Message({ message }: Props) {
+export function Message({ message, convId, isLast = false, isLastUser = false }: Props) {
   const isUser = message.role === 'user'
+  const { regenerate, editLastMessage } = useChat()
+  const isStreaming = useStore((s) => s.streaming[convId] ?? false)
+  const pendingApproval = useStore((s) => s.pendingApproval)
+  const actionable = !isStreaming && !pendingApproval
+  const [editing, setEditing] = useState(false)
+  const [draft, setDraft] = useState('')
 
   /* ── System notice ─────────────────────────────────────────────────────── */
   if (message.role === 'system') {
@@ -29,8 +45,8 @@ export function Message({ message }: Props) {
           <div className="font-mono text-[10px] tracking-[0.2em] mb-2 uppercase text-cyan/80">
             ⚡ {header ?? 'system'}
           </div>
-          <div className="text-white/75 text-[14px] leading-relaxed">
-            <TextWithMarkdown content={body} />
+          <div className="text-white/80 text-[14px] leading-relaxed">
+            <Markdown content={body} />
           </div>
         </div>
       </div>
@@ -39,19 +55,65 @@ export function Message({ message }: Props) {
 
   /* ── Operator (user) ───────────────────────────────────────────────────── */
   if (isUser) {
+    const userText = message.parts.map((p) => (p.type === 'text' ? p.content : '')).join('')
+
+    const startEdit = () => { setDraft(userText); setEditing(true) }
+    const saveEdit = () => {
+      const next = draft.trim()
+      setEditing(false)
+      if (next && next !== userText) editLastMessage(convId, next)
+    }
+
     return (
       <div className="flex justify-end mb-7 animate-rise">
-        <div className="max-w-[78%]">
+        <div className="max-w-[78%] group">
           <div className="flex items-center justify-end gap-1.5 mb-1.5 pr-1">
             <span className="font-mono text-[9px] tracking-[0.22em] text-amber/70 uppercase">operator</span>
             <span className="font-mono text-[11px] text-amber/70">▸</span>
           </div>
-          <div className="bg-amber/[0.07] border border-amber/20 border-r-2 border-r-amber/70 px-4 py-2.5
-                          text-white text-[15px] leading-[1.6] whitespace-pre-wrap break-words rounded-l-lg">
-            {message.parts.map((p, i) =>
-              p.type === 'text' ? <span key={i}>{p.content}</span> : null
-            )}
-          </div>
+
+          {editing ? (
+            <div className="bg-amber/[0.07] border border-amber/30 rounded-l-lg p-2">
+              <textarea
+                autoFocus
+                value={draft}
+                onChange={(e) => setDraft(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); saveEdit() }
+                  if (e.key === 'Escape') setEditing(false)
+                }}
+                rows={Math.min(8, draft.split('\n').length + 1)}
+                className="w-full bg-transparent text-white text-[15px] resize-none outline-none leading-[1.6] px-2 py-1"
+              />
+              <div className="flex items-center justify-end gap-1.5 mt-1">
+                <button onClick={() => setEditing(false)} title="Cancel (Esc)"
+                  className="h-6 px-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-white/40 hover:text-white/70">
+                  <X size={11} /> cancel
+                </button>
+                <button onClick={saveEdit} title="Save & resend (Enter)"
+                  className="h-6 px-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider bg-amber text-black hover:bg-amber/90 rounded">
+                  <Check size={11} /> resend
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
+              <div className="bg-amber/[0.07] border border-amber/20 border-r-2 border-r-amber/70 px-4 py-2.5
+                              text-white text-[15px] leading-[1.6] whitespace-pre-wrap break-words rounded-l-lg">
+                {message.parts.map((p, i) =>
+                  p.type === 'text' ? <span key={i}>{p.content}</span> : null
+                )}
+              </div>
+              {isLastUser && actionable && (
+                <div className="flex items-center justify-end mt-1 pr-1 opacity-60 hover:opacity-100 transition-opacity">
+                  <button onClick={startEdit} title="Edit & resend"
+                    className="h-6 px-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-white/55 hover:text-amber">
+                    <Pencil size={11} /> edit
+                  </button>
+                </div>
+              )}
+            </>
+          )}
         </div>
       </div>
     )
@@ -72,8 +134,8 @@ export function Message({ message }: Props) {
         {message.parts.map((part, i) => {
           if (part.type === 'text') {
             return (
-              <div key={i} className="whitespace-pre-wrap break-words">
-                <TextWithMarkdown content={part.content} />
+              <div key={i} className="break-words">
+                <Markdown content={part.content} />
               </div>
             )
           }
@@ -87,73 +149,17 @@ export function Message({ message }: Props) {
         {message.streaming && (
           <span className="inline-block w-[8px] h-[15px] bg-amber ml-0.5 align-middle animate-blink shadow-glow-amber" />
         )}
+
+        {/* Regenerate — only on the final assistant turn */}
+        {isLast && !message.streaming && actionable && (
+          <div className="mt-2">
+            <button onClick={() => regenerate(convId)} title="Regenerate response"
+              className="h-6 px-2 flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-white/55 hover:text-amber">
+              <RefreshCw size={11} /> regenerate
+            </button>
+          </div>
+        )}
       </div>
     </div>
   )
-}
-
-/* ── Markdown renderer ───────────────────────────────────────────────────── */
-
-function TextWithMarkdown({ content }: { content: string }) {
-  if (!content) return null
-
-  const codeBlockRe = /```(\w*)\n?([\s\S]*?)```/g
-  const parts: React.ReactNode[] = []
-  let lastIdx = 0
-  let match: RegExpExecArray | null
-
-  while ((match = codeBlockRe.exec(content)) !== null) {
-    if (match.index > lastIdx) {
-      parts.push(<InlineText key={lastIdx} text={content.slice(lastIdx, match.index)} />)
-    }
-    const lang = match[1]
-    parts.push(
-      <div key={match.index} className="my-3 overflow-hidden border border-deck-line bg-void/60">
-        <div className="flex items-center gap-1.5 px-3 py-1.5 bg-white/[0.03] border-b border-deck-line">
-          <span className="led bg-alert/70 w-2 h-2" />
-          <span className="led bg-amber/70 w-2 h-2" />
-          <span className="led bg-live/70 w-2 h-2" />
-          <span className="ml-2 font-mono text-[10px] text-white/35 tracking-wider">{lang || 'sh'}</span>
-        </div>
-        <pre className="px-4 py-3 overflow-x-auto text-[12.5px] text-white/85 font-mono whitespace-pre leading-relaxed">
-          <code>{match[2].replace(/\n$/, '')}</code>
-        </pre>
-      </div>
-    )
-    lastIdx = match.index + match[0].length
-  }
-
-  if (lastIdx < content.length) {
-    parts.push(<InlineText key={lastIdx} text={content.slice(lastIdx)} />)
-  }
-
-  return <>{parts}</>
-}
-
-function InlineText({ text }: { text: string }) {
-  const re = /(`[^`]+`|\*\*[^*]+\*\*|_[^_]+_)/g
-  const parts: React.ReactNode[] = []
-  let lastIdx = 0
-  let match: RegExpExecArray | null
-  let key = 0
-
-  while ((match = re.exec(text)) !== null) {
-    if (match.index > lastIdx) parts.push(text.slice(lastIdx, match.index))
-    const token = match[1]
-    if (token.startsWith('`')) {
-      parts.push(
-        <code key={key++} className="px-1.5 py-0.5 bg-amber/[0.1] border border-amber/15 rounded text-[13px] text-amber font-mono">
-          {token.slice(1, -1)}
-        </code>
-      )
-    } else if (token.startsWith('**')) {
-      parts.push(<strong key={key++} className="font-semibold text-white">{token.slice(2, -2)}</strong>)
-    } else {
-      parts.push(<em key={key++} className="italic text-white/80">{token.slice(1, -1)}</em>)
-    }
-    lastIdx = match.index + token.length
-  }
-
-  if (lastIdx < text.length) parts.push(text.slice(lastIdx))
-  return <>{parts}</>
 }

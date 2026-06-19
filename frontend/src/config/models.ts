@@ -38,6 +38,7 @@ const PROVIDERS: Provider[] = [
   {
     id: 'ollama', label: 'Ollama', color: '#7c6af7',
     models: [
+      { id: 'minimax-m3:cloud', label: 'MiniMax M3 Cloud' },
       { id: 'glm-5.1:cloud', label: 'GLM 5.1 Cloud' },
       { id: 'llama3.2',      label: 'Llama 3.2'     },
       { id: 'llama3.1',      label: 'Llama 3.1'     },

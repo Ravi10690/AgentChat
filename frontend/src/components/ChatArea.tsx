@@ -5,13 +5,18 @@ import { Message } from './Message'
 import { InputBar } from './InputBar'
 import { ToolApprovalCard } from './ToolApprovalCard'
 import { ChatHeader } from './ChatHeader'
+import type { Message as IMessage } from '../api/types'
 
 interface Props {
   convId: string
 }
 
+// Stable reference so the Zustand selector never returns a fresh array
+// (returning `?? []` inline causes "getSnapshot should be cached" → render loop).
+const EMPTY_MESSAGES: IMessage[] = []
+
 export function ChatArea({ convId }: Props) {
-  const messages = useStore((s) => s.messages[convId] ?? [])
+  const messages = useStore((s) => s.messages[convId] ?? EMPTY_MESSAGES)
   const setMessages = useStore((s) => s.setMessages)
   const pendingApproval = useStore((s) => s.pendingApproval)
   const bottomRef = useRef<HTMLDivElement>(null)
@@ -44,9 +49,21 @@ export function ChatArea({ convId }: Props) {
           </div>
         ) : (
           <div className="max-w-3xl mx-auto w-full pt-6 pb-4 px-4">
-            {messages.map((msg) => (
-              <Message key={msg.id} message={msg} />
-            ))}
+            {(() => {
+              let lastUserIdx = -1
+              for (let i = messages.length - 1; i >= 0; i--) {
+                if (messages[i].role === 'user') { lastUserIdx = i; break }
+              }
+              return messages.map((msg, i) => (
+                <Message
+                  key={msg.id}
+                  message={msg}
+                  convId={convId}
+                  isLast={i === messages.length - 1}
+                  isLastUser={i === lastUserIdx}
+                />
+              ))
+            })()}
             <div ref={bottomRef} />
           </div>
         )}
