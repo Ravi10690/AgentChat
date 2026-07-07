@@ -90,7 +90,11 @@ agent-chatbot/
 │   ├── tools/
 │   │   ├── __init__.py
 │   │   ├── file_tools.py     # read/write/edit/delete/list_directory tools
-│   │   └── web_search.py     # web_search tool (DuckDuckGo + Tavily fallback)
+│   │   ├── web_search.py     # web_search tool (DuckDuckGo + Tavily fallback)
+│   │   ├── jira_client.py    # Shared Jira REST v3 client (auth, request, ADF formatting)
+│   │   ├── jira_tools.py     # Jira issue CRUD/search tools: search/create/update/delete issues
+│   │   ├── jira_project_tools.py    # Jira project ("space") tools: list/get/create/delete project
+│   │   └── jira_issue_edit_tools.py # Jira issue editing: user lookup, transitions, assignee, comments, links
 │   └── mcp/
 │       ├── __init__.py
 │       ├── connector.py      # MCPConnectorManager — load/connect/disconnect servers
@@ -312,6 +316,10 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `agent/logger.py` | Logging setup | `get_logger()` |
 | `agent/tools/file_tools.py` | File operation tools | `FILE_TOOLS` list |
 | `agent/tools/web_search.py` | Web search tool | `WEB_TOOLS` list |
+| `agent/tools/jira_client.py` | Shared Jira REST v3 client (auth, request, ADF) | `jira_config()`, `jira_request()`, `jira_adf()` |
+| `agent/tools/jira_tools.py` | Jira issue CRUD/search tools (REST v3, httpx Basic Auth) | `JIRA_TOOLS` list |
+| `agent/tools/jira_project_tools.py` | Jira project ("space") tools: list/get/create/delete | `JIRA_PROJECT_TOOLS` list |
+| `agent/tools/jira_issue_edit_tools.py` | Jira user lookup, transitions, assignee, comments, links | `JIRA_ISSUE_EDIT_TOOLS` list |
 | `agent/mcp/connector.py` | MCP server lifecycle | `MCPConnectorManager` |
 | `agent/mcp/skill_writer.py` | SKILL.md generation | `SkillWriter` |
 | `mcp_servers/gmail/server.py` | FastMCP instance + tool registration | `mcp` |
@@ -343,6 +351,9 @@ Replace with `SqliteSaver` for persistence across restarts.
 | `TOKEN_ENCRYPTION_KEY` | — | Fernet key (urlsafe-base64 32 bytes). When set, OAuth tokens + custom-connector client secrets are encrypted at rest. Unset = plaintext (dev). |
 | `GMAIL_CLIENT_ID` | — | Google OAuth client ID for Gmail connector |
 | `GMAIL_CLIENT_SECRET` | — | Google OAuth client secret for Gmail connector |
+| `JIRA_BASE_URL` | — | Jira Cloud base URL, e.g. `https://your-domain.atlassian.net` |
+| `JIRA_EMAIL` | — | Atlassian account email (Basic Auth username for Jira tools) |
+| `JIRA_API_TOKEN` | — | Jira API token ([create here](https://id.atlassian.com/manage-profile/security/api-tokens)) |
 
 > **Gmail OAuth scope:** the Gmail connector now requests `https://mail.google.com/`
 > (full access) — required for label management, drafts, and permanent delete.
@@ -449,12 +460,16 @@ in `mcp_config.json` automatically.
 | `server/connectors/discovery.py` | 86 |
 | `server/connectors/custom_store.py` | 57 |
 | `server/connectors/store.py` | 131 |
-| `agent/graph.py` | 240 |
+| `agent/graph.py` | 262 |
 | `agent/state.py` | 21 |
 | `agent/tokens.py` | 203 |
 | `agent/logger.py` | 88 |
 | `agent/tools/file_tools.py` | 233 |
 | `agent/tools/web_search.py` | 68 |
+| `agent/tools/jira_client.py` | 64 |
+| `agent/tools/jira_tools.py` | 182 |
+| `agent/tools/jira_project_tools.py` | 106 |
+| `agent/tools/jira_issue_edit_tools.py` | 183 |
 | `agent/mcp/connector.py` | 209 |
 | `agent/mcp/skill_writer.py` | 149 |
 | `frontend/src/components/ConnectorsTab.tsx` | 36 |

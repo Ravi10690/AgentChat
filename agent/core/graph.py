@@ -23,6 +23,9 @@ from langgraph.checkpoint.memory import MemorySaver
 from .state import AgentState
 from ..tools.file_tools import FILE_TOOLS
 from ..tools.web_search import WEB_TOOLS
+from ..tools.jira_tools import JIRA_TOOLS
+from ..tools.jira_project_tools import JIRA_PROJECT_TOOLS
+from ..tools.jira_issue_edit_tools import JIRA_ISSUE_EDIT_TOOLS
 from ..mcp.connector import MCPConnectorManager
 from ..logger import get_logger
 
@@ -37,6 +40,9 @@ mcp_manager = MCPConnectorManager()
 SYSTEM_PROMPT = """You are a powerful AI assistant with access to tools for:
 - Reading, writing, editing, and deleting files on the filesystem
 - Searching the web for current information
+- Managing Jira: projects (list, create, delete), issues (search, create, update,
+  delete, list project/Epic children), and full issue editing (workflow transitions,
+  assignment, comments, issue links, user lookup)
 - Interacting with external services via MCP connectors
 
 ## Personality
@@ -68,7 +74,10 @@ def build_graph(llm: BaseChatModel, extra_tools: list = None, checkpointer=None)
         (compiled_graph, checkpointer) tuple
     """
     # Collect all tools
-    all_tools = FILE_TOOLS + WEB_TOOLS + mcp_manager.get_tools()
+    all_tools = (
+        FILE_TOOLS + WEB_TOOLS + JIRA_TOOLS + JIRA_PROJECT_TOOLS + JIRA_ISSUE_EDIT_TOOLS
+        + mcp_manager.get_tools()
+    )
     if extra_tools:
         all_tools.extend(extra_tools)
 

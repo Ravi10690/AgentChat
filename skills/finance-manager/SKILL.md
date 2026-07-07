@@ -1,6 +1,6 @@
 # Skill: Finance-Manager MCP Connector
 
-> Auto-generated on 2026-06-17 17:50:40
+> Auto-generated on 2026-07-02 12:00:41
 
 ## Overview
 
@@ -125,9 +125,6 @@ If tools from this connector fail:
 
 ```json
 {
-  "url": "https://finapp.extraitem123.workers.dev/mcp",
-  "headers": {
-    "Authorization": "Bearer fmcp_wckZmdQkWs7h7jJw3XHsRrWlBBAW_9RO6pOnTDYTi28"
-  }
+  "url": "https://finapp.extraitem123.workers.dev/mcp"
 }
 ```

@@ -1,6 +1,6 @@
 # Skill: Filesystem MCP Connector
 
-> Auto-generated on 2026-06-17 17:50:38
+> Auto-generated on 2026-07-02 12:00:37
 
 ## Overview
 

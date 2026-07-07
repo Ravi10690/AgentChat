@@ -1,0 +1,5 @@
+{"type":"server-started","port":62934,"host":"127.0.0.1","url_host":"localhost","url":"http://localhost:62934","screen_dir":"/home/ravi-ahuja/Projects/agent-chatbot/.superpowers/brainstorm/43431-1775803841/content","state_dir":"/home/ravi-ahuja/Projects/agent-chatbot/.superpowers/brainstorm/43431-1775803841/state"}
+{"type":"screen-added","file":"/home/ravi-ahuja/Projects/agent-chatbot/.superpowers/brainstorm/43431-1775803841/content/command-popup-style.html"}
+{"type":"screen-added","file":"/home/ravi-ahuja/Projects/agent-chatbot/.superpowers/brainstorm/43431-1775803841/content/waiting-1.html"}
+{"type":"screen-added","file":"/home/ravi-ahuja/Projects/agent-chatbot/.superpowers/brainstorm/43431-1775803841/content/full-design.html"}
+{"type":"server-stopped","reason":"idle timeout"}

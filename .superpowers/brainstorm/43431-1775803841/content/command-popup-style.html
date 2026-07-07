@@ -1,0 +1,90 @@
+<h2>How should the slash command menu appear?</h2>
+<p class="subtitle">When the user types <code style="background:#ffffff18;padding:2px 6px;border-radius:4px;font-family:monospace">/</code> in the input bar, which popup style feels right?</p>
+
+<div class="cards">
+
+  <div class="card" data-choice="a" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#1a1a2e;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;border:1px solid #ffffff22">
+        <!-- Chat area (abbreviated) -->
+        <div style="color:#ffffff55;font-size:11px;margin-bottom:8px;text-align:center">chat messages...</div>
+        <!-- Command popup above input -->
+        <div style="background:#252535;border:1px solid #ffffff33;border-radius:8px;margin-bottom:4px;overflow:hidden">
+          <div style="padding:4px 8px;background:#ffffff11;color:#ffffff88;font-size:10px;border-bottom:1px solid #ffffff22">Commands</div>
+          <div style="background:#3a7bd5;color:white;padding:5px 10px;font-size:11px">⚡ /compact — Compact conversation context</div>
+          <div style="color:#ffffffbb;padding:5px 10px;font-size:11px">/help — Show all commands</div>
+          <div style="color:#ffffffbb;padding:5px 10px;font-size:11px">/tokens — Token usage stats</div>
+          <div style="color:#ffffffbb;padding:5px 10px;font-size:11px">/tools — List available tools</div>
+          <div style="color:#ffffff55;padding:3px 10px;font-size:10px">↑↓ navigate · Enter select · Esc close</div>
+        </div>
+        <!-- Input bar -->
+        <div style="background:#252535;border:1px solid #3a7bd5;border-radius:8px;padding:8px 12px;color:white;font-size:11px">/com<span style="border-left:2px solid white;animation:none">&nbsp;</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>A — Compact popup above input</h3>
+      <p>A small dropdown anchored above the input bar. Filters as you type. Keyboard navigable. Familiar VS Code / Slack feel.</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="b" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#1a1a2e;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;border:1px solid #ffffff22">
+        <div style="color:#ffffff55;font-size:11px;margin-bottom:8px;text-align:center">chat messages...</div>
+        <!-- Full-width command palette -->
+        <div style="background:#252535;border:1px solid #ffffff44;border-radius:8px;margin-bottom:4px;overflow:hidden">
+          <div style="padding:6px 10px;background:#ffffff11;display:flex;align-items:center;gap:6px">
+            <span style="color:#ffffff66;font-size:11px">⌘</span>
+            <input style="background:transparent;border:none;color:white;font-size:11px;outline:none;flex:1" value="/" readonly />
+          </div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:0;border-top:1px solid #ffffff22">
+            <div style="padding:6px 10px;border-right:1px solid #ffffff22;border-bottom:1px solid #ffffff22">
+              <div style="color:#8888ff;font-size:10px">/compact</div>
+              <div style="color:#ffffff77;font-size:9px">Compact context</div>
+            </div>
+            <div style="padding:6px 10px;border-bottom:1px solid #ffffff22">
+              <div style="color:#8888ff;font-size:10px">/help</div>
+              <div style="color:#ffffff77;font-size:9px">Show commands</div>
+            </div>
+            <div style="padding:6px 10px;border-right:1px solid #ffffff22">
+              <div style="color:#8888ff;font-size:10px">/tokens</div>
+              <div style="color:#ffffff77;font-size:9px">Token usage</div>
+            </div>
+            <div style="padding:6px 10px">
+              <div style="color:#8888ff;font-size:10px">/tools</div>
+              <div style="color:#ffffff77;font-size:9px">List tools</div>
+            </div>
+          </div>
+        </div>
+        <div style="background:#252535;border:1px solid #3a7bd5;border-radius:8px;padding:8px 12px;color:white;font-size:11px">/<span style="border-left:2px solid white">&nbsp;</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>B — Grid command palette</h3>
+      <p>A wider palette showing all commands in a 2-column grid with description. Feels like a command palette (Linear, Raycast style).</p>
+    </div>
+  </div>
+
+  <div class="card" data-choice="c" onclick="toggleSelect(this)">
+    <div class="card-image">
+      <div style="background:#1a1a2e;border-radius:10px;padding:12px;font-family:monospace;font-size:12px;border:1px solid #ffffff22">
+        <div style="color:#ffffff55;font-size:11px;margin-bottom:8px;text-align:center">chat messages...</div>
+        <!-- Inline suggestion chips -->
+        <div style="margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px">
+          <span style="background:#3a7bd522;border:1px solid #3a7bd566;border-radius:20px;padding:3px 8px;color:#8bb4ff;font-size:10px">/compact</span>
+          <span style="background:#ffffff11;border:1px solid #ffffff33;border-radius:20px;padding:3px 8px;color:#ffffffaa;font-size:10px">/help</span>
+          <span style="background:#ffffff11;border:1px solid #ffffff33;border-radius:20px;padding:3px 8px;color:#ffffffaa;font-size:10px">/tokens</span>
+          <span style="background:#ffffff11;border:1px solid #ffffff33;border-radius:20px;padding:3px 8px;color:#ffffffaa;font-size:10px">/tools</span>
+          <span style="background:#ffffff11;border:1px solid #ffffff33;border-radius:20px;padding:3px 8px;color:#ffffffaa;font-size:10px">/clear</span>
+          <span style="background:#ffffff11;border:1px solid #ffffff33;border-radius:20px;padding:3px 8px;color:#ffffffaa;font-size:10px">+5 more</span>
+        </div>
+        <div style="background:#252535;border:1px solid #3a7bd5;border-radius:8px;padding:8px 12px;color:white;font-size:11px">/<span style="border-left:2px solid white">&nbsp;</span></div>
+      </div>
+    </div>
+    <div class="card-body">
+      <h3>C — Chip row above input</h3>
+      <p>Commands appear as clickable chips above the input bar. No keyboard navigation needed — just click. Simple, visual, touch-friendly.</p>
+    </div>
+  </div>
+
+</div>

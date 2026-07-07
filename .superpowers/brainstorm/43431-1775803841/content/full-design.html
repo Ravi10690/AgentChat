@@ -1,0 +1,145 @@
+<h2>Slash Commands — Full Design</h2>
+<p class="subtitle">Here's what we're building: the popup, command filtering, and system message responses</p>
+
+<div class="section">
+  <h3>1 · Popup in action (filtering as you type)</h3>
+  <div class="split">
+
+    <div class="mockup">
+      <div class="mockup-header">User types <code style="font-family:monospace;background:#ffffff15;padding:1px 5px;border-radius:3px">/</code></div>
+      <div class="mockup-body" style="background:#111122;padding:10px;font-family:system-ui;font-size:12px">
+        <!-- popup -->
+        <div style="background:#1e1e30;border:1px solid #ffffff30;border-radius:8px;margin-bottom:4px;overflow:hidden;box-shadow:0 8px 24px #00000066">
+          <div style="padding:4px 10px;color:#ffffff55;font-size:10px;border-bottom:1px solid #ffffff15;letter-spacing:.5px">COMMANDS</div>
+          <div style="background:#3a7bd530;border-left:2px solid #3a7bd5;padding:6px 10px;display:flex;justify-content:space-between;align-items:center">
+            <span style="color:#8bb4ff;font-weight:600">/compact</span>
+            <span style="color:#ffffff66;font-size:10px">Compress conversation context</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/clear</span>
+            <span style="color:#ffffff55;font-size:10px">Delete conversation and start fresh</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/help</span>
+            <span style="color:#ffffff55;font-size:10px">Show all available commands</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/permissions</span>
+            <span style="color:#ffffff55;font-size:10px">Show session tool permissions</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/revoke</span>
+            <span style="color:#ffffff55;font-size:10px">Revoke a tool permission</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/tokens</span>
+            <span style="color:#ffffff55;font-size:10px">Show token usage stats</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/tools</span>
+            <span style="color:#ffffff55;font-size:10px">List all available tools</span>
+          </div>
+          <div style="padding:3px 10px;color:#ffffff33;font-size:10px;border-top:1px solid #ffffff15">↑↓ navigate · Enter select · Esc cancel</div>
+        </div>
+        <!-- input bar -->
+        <div style="background:#1e1e30;border:1px solid #3a7bd5;border-radius:8px;padding:8px 12px;color:white;font-size:12px">/<span style="border-left:1.5px solid white;animation:none">&nbsp;</span></div>
+      </div>
+    </div>
+
+    <div class="mockup">
+      <div class="mockup-header">User types <code style="font-family:monospace;background:#ffffff15;padding:1px 5px;border-radius:3px">/to</code> — filtered</div>
+      <div class="mockup-body" style="background:#111122;padding:10px;font-family:system-ui;font-size:12px">
+        <!-- popup filtered -->
+        <div style="background:#1e1e30;border:1px solid #ffffff30;border-radius:8px;margin-bottom:4px;overflow:hidden;box-shadow:0 8px 24px #00000066">
+          <div style="padding:4px 10px;color:#ffffff55;font-size:10px;border-bottom:1px solid #ffffff15;letter-spacing:.5px">COMMANDS</div>
+          <div style="background:#3a7bd530;border-left:2px solid #3a7bd5;padding:6px 10px;display:flex;justify-content:space-between;align-items:center">
+            <span style="color:#8bb4ff;font-weight:600">/tokens</span>
+            <span style="color:#ffffff66;font-size:10px">Show token usage stats</span>
+          </div>
+          <div style="padding:6px 10px;display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff0a">
+            <span style="color:#ffffffcc">/tools</span>
+            <span style="color:#ffffff55;font-size:10px">List all available tools</span>
+          </div>
+          <div style="padding:3px 10px;color:#ffffff33;font-size:10px;border-top:1px solid #ffffff15">↑↓ navigate · Enter select · Esc cancel</div>
+        </div>
+        <div style="background:#1e1e30;border:1px solid #3a7bd5;border-radius:8px;padding:8px 12px;color:white;font-size:12px">/to<span style="border-left:1.5px solid white">&nbsp;</span></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>2 · System message responses in chat</h3>
+  <p style="color:#ffffff77;font-size:13px;margin-bottom:12px">Commands render their output as a subtle system message — distinct from user/assistant bubbles</p>
+
+  <div class="split">
+
+    <div class="mockup">
+      <div class="mockup-header">/tokens response</div>
+      <div class="mockup-body" style="background:#111122;padding:12px;font-family:system-ui;font-size:12px">
+        <!-- system message -->
+        <div style="display:flex;justify-content:center;margin-bottom:12px">
+          <div style="background:#ffffff08;border:1px solid #ffffff18;border-radius:10px;padding:10px 14px;max-width:85%">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#ffffff55;font-size:10px;letter-spacing:.5px">
+              <span>⚡</span> /tokens
+            </div>
+            <div style="color:#ffffffcc;font-size:12px">
+              <div style="display:flex;justify-content:space-between;margin-bottom:4px">
+                <span style="color:#ffffff77">Total tokens</span>
+                <span style="color:white;font-weight:600">14,820</span>
+              </div>
+              <div style="background:#ffffff15;border-radius:4px;height:4px;margin-bottom:6px;overflow:hidden">
+                <div style="background:#3a7bd5;height:100%;width:12%"></div>
+              </div>
+              <div style="color:#ffffff55;font-size:10px">12% of 128k limit · user: 4,210 · assistant: 10,610</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="mockup">
+      <div class="mockup-header">/tools response</div>
+      <div class="mockup-body" style="background:#111122;padding:12px;font-family:system-ui;font-size:12px">
+        <div style="display:flex;justify-content:center;margin-bottom:12px">
+          <div style="background:#ffffff08;border:1px solid #ffffff18;border-radius:10px;padding:10px 14px;max-width:90%">
+            <div style="display:flex;align-items:center;gap:6px;margin-bottom:8px;color:#ffffff55;font-size:10px;letter-spacing:.5px">
+              <span>⚡</span> /tools — 6 tools available
+            </div>
+            <div style="display:flex;flex-direction:column;gap:3px">
+              <div style="display:flex;gap:6px;align-items:baseline">
+                <code style="background:#ffffff15;padding:1px 5px;border-radius:3px;color:#8bb4ff;font-size:10px">read_file</code>
+                <span style="color:#ffffff55;font-size:10px">Read file contents from disk</span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:baseline">
+                <code style="background:#ffffff15;padding:1px 5px;border-radius:3px;color:#8bb4ff;font-size:10px">write_file</code>
+                <span style="color:#ffffff55;font-size:10px">Write content to a file</span>
+              </div>
+              <div style="display:flex;gap:6px;align-items:baseline">
+                <code style="background:#ffffff15;padding:1px 5px;border-radius:3px;color:#8bb4ff;font-size:10px">web_search</code>
+                <span style="color:#ffffff55;font-size:10px">Search the web via DuckDuckGo</span>
+              </div>
+              <div style="color:#ffffff44;font-size:10px;margin-top:2px">+ 3 more…</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<div class="section">
+  <h3>3 · What gets built (files touched)</h3>
+  <div style="background:#ffffff08;border:1px solid #ffffff18;border-radius:8px;padding:12px;font-size:12px">
+    <div style="display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:start">
+      <span style="color:#4ade80;font-weight:600">NEW</span><code style="color:#8bb4ff;font-size:11px">frontend/src/components/SlashCommandMenu.tsx</code>
+      <span style="color:#4ade80;font-weight:600">NEW</span><code style="color:#8bb4ff;font-size:11px">frontend/src/hooks/useSlashCommands.ts</code>
+      <span style="color:#fbbf24;font-weight:600">MOD</span><code style="color:#ffffffcc;font-size:11px">frontend/src/components/InputBar.tsx</code>
+      <span style="color:#fbbf24;font-weight:600">MOD</span><code style="color:#ffffffcc;font-size:11px">frontend/src/components/Message.tsx</code>
+      <span style="color:#fbbf24;font-weight:600">MOD</span><code style="color:#ffffffcc;font-size:11px">ARCHITECTURE.md</code>
+    </div>
+    <div style="margin-top:10px;color:#ffffff55;font-size:10px">No backend changes needed — all REST endpoints already exist in client.ts</div>
+  </div>
+</div>
